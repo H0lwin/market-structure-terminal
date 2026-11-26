@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { StatusBar } from "@/components/layout/StatusBar";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { useUI } from "@/stores/ui";
@@ -156,6 +157,7 @@ function RootComponent() {
             <StatusBar />
           </div>
         </div>
+        <CommandPalette />
         <Toaster theme={theme} position="bottom-right" />
       </TooltipProvider>
     </QueryClientProvider>
