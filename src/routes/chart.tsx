@@ -26,7 +26,7 @@ function ChartWorkspace() {
       </Panel>
       <div className="flex flex-col gap-3">
         <Panel title="Layers"><OverlayToggles /></Panel>
-        <StructureSummaryCard />
+        <StructureSummaryCard symbol={symbol} timeframe={timeframe} />
         <Panel title="Recent structure events" bodyClass="max-h-64 overflow-auto p-0">
           {(a?.events ?? []).slice(-12).reverse().map((e) => (
             <div key={e.id} className="flex items-center justify-between border-b border-border/60 px-3 py-1.5 text-xs">

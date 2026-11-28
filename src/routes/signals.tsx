@@ -79,7 +79,7 @@ function SignalDetail({ s }: { s: Signal }) {
         <div><div className="mb-1 text-[10px] font-semibold uppercase text-subtle">Quality</div>
           <KV k="Structure quality" v={`${s.structureQuality}/100 (not a probability)`} />
           <KV k="Historical win rate" v={`${s.historicalWinRate}% over ${s.sampleSize} demo samples`} />
-          {s.outcomeR !== null && <KV k="Outcome" v={fmtR(s.outcomeR)} tone={s.outcomeR > 0 ? "bull" : s.outcomeR < 0 ? "bear" : undefined} />}
+          {s.outcomeR !== null && <KV k="Outcome" v={fmtR(s.outcomeR)} {...(s.outcomeR !== 0 ? { tone: s.outcomeR > 0 ? "bull" as const : "bear" as const } : {})} />}
           {s.invalidationReason && <KV k="Invalidation" v={s.invalidationReason} />}
         </div>
         <div><div className="mb-1 text-[10px] font-semibold uppercase text-subtle">Lifecycle</div>
