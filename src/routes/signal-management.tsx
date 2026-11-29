@@ -83,7 +83,7 @@ function CloseDialog({ s, onClose, onConfirm }: { s: Signal; onClose: () => void
         <DialogHeader><DialogTitle>Close {s.id}</DialogTitle></DialogHeader>
         <div className="flex flex-col gap-2 text-xs">
           <Select value={st} onValueChange={(v) => setSt(v as SignalStatus)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue>{st}</SelectValue></SelectTrigger>
             <SelectContent>{(["TARGET REACHED", "STOPPED", "INVALIDATED", "EXPIRED"] as SignalStatus[]).map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
           </Select>
           <label>Outcome (R multiple)<Input type="number" step="0.1" value={r} onChange={(e) => setR(e.target.value)} /></label>

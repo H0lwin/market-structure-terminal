@@ -23,8 +23,8 @@ export function Panel({ title, actions, children, className, bodyClass }: { titl
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: ReactNode }) {
   return (
     <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="truncate text-lg font-semibold tracking-tight">{title}</h1>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -115,10 +115,10 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 export function Seg<T extends string>({ value, options, onChange, size = "sm" }: { value: T; options: readonly T[] | { value: T; label: string }[]; onChange: (v: T) => void; size?: "sm" | "xs" }) {
   const opts = (options as readonly (T | { value: T; label: string })[]).map((o) => (typeof o === "string" ? { value: o, label: o } : o));
   return (
-    <div className="inline-flex rounded-md border border-border bg-background p-0.5">
+    <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-border bg-background p-0.5 [scrollbar-width:none]">
       {opts.map((o) => (
         <button key={o.value} onClick={() => onChange(o.value)}
-          className={cn("rounded-sm font-medium transition-colors", size === "sm" ? "h-6 px-2 text-xs" : "h-5 px-1.5 text-[11px]", value === o.value ? "bg-elevated text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+          className={cn("shrink-0 whitespace-nowrap rounded-sm font-medium transition-colors", size === "sm" ? "h-6 px-2 text-xs" : "h-5 px-1.5 text-[11px]", value === o.value ? "bg-elevated text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>
       ))}

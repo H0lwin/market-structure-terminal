@@ -54,7 +54,7 @@ function MarketWatch() {
         )}
       </Panel>
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
-        <SheetContent className="w-[380px]">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           {open && <>
             <SheetHeader><SheetTitle className="font-mono">{open.symbol}</SheetTitle></SheetHeader>
             <div className="mt-4 flex flex-col gap-1 px-4">
@@ -65,7 +65,7 @@ function MarketWatch() {
               <KV k="24h Low" v={fmtPrice(open.symbol, open.low24h)} />
               <KV k="Trend" v={<BiasBadge bias={open.trend} />} />
               <KV k="Condition" v={open.condition} />
-              <div className="mt-4 flex gap-2">
+              <div className="mt-4 flex flex-wrap gap-2">
                 <Button size="sm" asChild onClick={() => set({ symbol: open.symbol })}><Link to="/chart">Open chart</Link></Button>
                 <Button size="sm" variant="outline" onClick={() => set({ watchlist: watchlist.includes(open.symbol) ? watchlist.filter((s) => s !== open.symbol) : [...watchlist, open.symbol] })}>
                   {watchlist.includes(open.symbol) ? "Remove from watchlist" : "Add to watchlist"}

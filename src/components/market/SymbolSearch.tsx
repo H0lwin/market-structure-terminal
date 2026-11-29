@@ -12,12 +12,12 @@ export function SymbolSearch({ onSelect, trigger, exclude = [] }: { onSelect: (s
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         {trigger ?? (
-          <button className="flex h-7 w-44 items-center gap-2 rounded-md border border-border bg-background px-2 text-xs text-muted-foreground hover:border-ring/50">
-            <Search className="size-3.5" />Search symbol…
+          <button className="flex h-7 w-32 min-w-0 items-center sm:w-44 gap-2 rounded-md border border-border bg-background px-2 text-xs text-muted-foreground hover:border-ring/50">
+            <Search className="size-3.5 shrink-0" /><span className="truncate">Search symbol…</span>
           </button>
         )}
       </PopoverTrigger>
-      <PopoverContent className="w-72 p-0" align="start">
+      <PopoverContent className="w-[min(18rem,calc(100vw-1rem))] p-0" align="start">
         <Command>
           <CommandInput placeholder="BTCUSDT, EURUSD, XAU…" />
           <CommandList>

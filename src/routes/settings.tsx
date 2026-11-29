@@ -15,7 +15,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
-  return <div className="flex items-center justify-between gap-3 border-b border-border/60 py-2 text-xs last:border-0"><span>{label}</span>{children}</div>;
+  return <div className="flex items-center justify-between gap-3 border-b border-border/60 py-2 text-xs last:border-0"><span className="min-w-0">{label}</span>{children}</div>;
 }
 const num = (v: string, min: number, max: number, d: number) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : d; };
 
@@ -31,8 +31,8 @@ function Settings() {
           <Row label="Show volume"><Switch checked={s.showVolume} onCheckedChange={(v) => s.set({ showVolume: v })} /></Row>
         </Panel>
         <Panel title="Defaults">
-          <Row label="Default symbol"><Select value={s.defaultSymbol} onValueChange={(v) => s.set({ defaultSymbol: v })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger><SelectContent>{SYMBOLS.map((x) => <SelectItem key={x.symbol} value={x.symbol}>{x.symbol}</SelectItem>)}</SelectContent></Select></Row>
-          <Row label="Default timeframe"><Select value={s.defaultTimeframe} onValueChange={(v) => s.set({ defaultTimeframe: v as Timeframe })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue /></SelectTrigger><SelectContent>{TIMEFRAMES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></Row>
+          <Row label="Default symbol"><Select value={s.defaultSymbol} onValueChange={(v) => s.set({ defaultSymbol: v })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue>{s.defaultSymbol}</SelectValue></SelectTrigger><SelectContent>{SYMBOLS.map((x) => <SelectItem key={x.symbol} value={x.symbol}>{x.symbol}</SelectItem>)}</SelectContent></Select></Row>
+          <Row label="Default timeframe"><Select value={s.defaultTimeframe} onValueChange={(v) => s.set({ defaultTimeframe: v as Timeframe })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue>{s.defaultTimeframe}</SelectValue></SelectTrigger><SelectContent>{TIMEFRAMES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></Row>
         </Panel>
         <Panel title="Notifications">
           {(["signals", "statusChanges", "events", "sound"] as const).map((k) => <Row key={k} label={{ signals: "New signals", statusChanges: "Status changes", events: "Economic events", sound: "Sound" }[k]}><Switch checked={s.notify[k]} onCheckedChange={(v) => s.set({ notify: { ...s.notify, [k]: v } })} /></Row>)}

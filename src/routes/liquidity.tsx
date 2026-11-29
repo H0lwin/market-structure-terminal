@@ -32,7 +32,7 @@ function Liquidity() {
         <Stat label="Resting" value={all.filter((e) => e.status === "Resting").length} />
         <Stat label="Swept" value={all.filter((e) => e.status !== "Resting").length} tone="warn" />
       </div>
-      <Panel title="Liquidity chart" bodyClass="h-[380px] p-0"><ChartPanel symbol={symbol} timeframe={timeframe} className="h-full" /></Panel>
+      <Panel title="Liquidity chart" bodyClass="h-[300px] p-0 sm:h-[380px]"><ChartPanel symbol={symbol} timeframe={timeframe} className="h-full" /></Panel>
       <Panel title="Liquidity events" actions={<Seg value={status} options={["All", "Resting", "Swept", "Reclaimed"] as const} onChange={setStatus} size="xs" />} bodyClass="p-0">
         <DataTable rows={rows} rowKey={(r) => r.id} onRow={setSel} cols={[
           { key: "t", label: "Type", render: (r) => <span className="font-semibold">{r.type}</span> },

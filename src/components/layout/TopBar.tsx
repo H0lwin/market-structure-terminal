@@ -1,4 +1,5 @@
-import { Bell, Moon, Sun, MoreVertical, Wifi } from "lucide-react";
+import { Bell, Moon, Sun, MoreVertical, Wifi, Menu } from "lucide-react";
+import { MobileNav } from "./MobileNav";
 import { Link } from "@tanstack/react-router";
 import { useUI } from "@/stores/ui";
 import { getSymbol, SYMBOLS } from "@/mocks/market";
@@ -29,9 +30,10 @@ export function TopBar() {
   const st = marketStatus(info.category);
 
   return (
-    <header className="flex h-11 shrink-0 items-center gap-2 border-b border-border bg-sidebar px-3">
+    <header className="flex h-11 shrink-0 items-center gap-1.5 border-b border-border bg-sidebar px-2 sm:gap-2 sm:px-3">
+      <MobileNav trigger={<button aria-label="Open menu" className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground md:hidden"><Menu className="size-4" /></button>} />
       <Select value={info.category} onValueChange={(c) => set({ symbol: SYMBOLS.find((s) => s.category === c)!.symbol })}>
-        <SelectTrigger className="h-7 w-[100px] text-xs"><SelectValue /></SelectTrigger>
+        <SelectTrigger className="hidden h-7 w-[100px] text-xs sm:flex"><SelectValue>{{ crypto: "Crypto", forex: "Forex", metals: "Metals" }[info.category]}</SelectValue></SelectTrigger>
         <SelectContent>
           <SelectItem value="crypto">Crypto</SelectItem><SelectItem value="forex">Forex</SelectItem><SelectItem value="metals">Metals</SelectItem>
         </SelectContent>
@@ -43,12 +45,12 @@ export function TopBar() {
       </div>
       <div className="hidden xl:block"><Seg value={timeframe} options={TIMEFRAMES} onChange={(v) => set({ timeframe: v })} size="xs" /></div>
       <div className="ml-auto flex items-center gap-1.5">
-        {IS_DEMO && <DemoBadge label="DEMO MODE" />}
+        {IS_DEMO && <span className="hidden sm:inline-flex"><DemoBadge label="DEMO MODE" /></span>}
         <span className="hidden items-center gap-1.5 rounded-md border border-border px-2 py-1 text-[11px] text-muted-foreground lg:flex">
           <span className={st.open ? "size-1.5 rounded-full bg-bull" : "size-1.5 rounded-full bg-subtle"} />{st.label}
         </span>
         <Tooltip>
-          <TooltipTrigger asChild><span className="flex size-7 items-center justify-center rounded-md text-warn"><Wifi className="size-4" /></span></TooltipTrigger>
+          <TooltipTrigger asChild><span className="hidden size-7 sm:flex items-center justify-center rounded-md text-warn"><Wifi className="size-4" /></span></TooltipTrigger>
           <TooltipContent>Backend offline — serving mock services</TooltipContent>
         </Tooltip>
         <Popover>
@@ -57,7 +59,7 @@ export function TopBar() {
               <Bell className="size-4" />{recent.length > 0 && <span className="absolute right-1 top-1 size-1.5 rounded-full bg-primary" />}
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 p-0">
+          <PopoverContent align="end" className="w-[min(20rem,calc(100vw-1rem))] p-0">
             <div className="border-b border-border px-3 py-2 text-xs font-semibold">Recent signal events</div>
             {recent.map((s) => (
               <Link key={s.id} to="/signals" className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 text-xs last:border-0 hover:bg-accent">

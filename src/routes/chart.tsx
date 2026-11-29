@@ -19,9 +19,9 @@ function ChartWorkspace() {
   const { symbol, timeframe, set } = useUI();
   const { data: a } = useQuery(q.analysis(symbol, timeframe));
   return (
-    <div className="grid h-full min-h-[600px] grid-cols-1 gap-3 xl:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1fr_300px]">
       <Panel title={<span className="flex items-center gap-2"><span className="font-mono">{symbol}</span> · {timeframe}<DemoBadge /></span>}
-        actions={<Seg value={timeframe} options={TIMEFRAMES} onChange={(v) => set({ timeframe: v })} size="xs" />} bodyClass="h-[560px] p-0">
+        actions={<Seg value={timeframe} options={TIMEFRAMES} onChange={(v) => set({ timeframe: v })} size="xs" />} bodyClass="h-[380px] p-0 sm:h-[560px]">
         <ChartPanel symbol={symbol} timeframe={timeframe} className="h-full" />
       </Panel>
       <div className="flex flex-col gap-3">

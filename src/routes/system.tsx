@@ -36,7 +36,7 @@ function SystemMonitor() {
         ]} />
       </Panel>
       <Sheet open={!!sel} onOpenChange={(o) => !o && setSel(null)}>
-        <SheetContent>{sel && <>
+        <SheetContent className="w-full sm:max-w-md">{sel && <>
           <SheetHeader><SheetTitle>Log entry</SheetTitle></SheetHeader>
           <div className="px-4"><KV k="Time" v={fmtTime(sel.at, "MMM d HH:mm:ss")} /><KV k="Level" v={sel.level} /><KV k="Source" v={sel.source} />
             <pre className="mt-3 whitespace-pre-wrap rounded bg-muted p-2 font-mono text-[11px]">{sel.message}</pre></div>

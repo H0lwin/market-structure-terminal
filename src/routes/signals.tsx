@@ -37,7 +37,7 @@ function SignalsCenter() {
         <Seg value={tab} options={["Active", "Closed", "All"] as const} onChange={setTab} />
         <Seg value={strat} options={["All", ...STRATEGIES]} onChange={setStrat} size="xs" />
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Symbol…" className="h-7 w-36 text-xs" />
-        <span className="ml-auto text-xs text-muted-foreground">{rows.length} setups</span>
+        <span className="text-xs sm:ml-auto text-muted-foreground">{rows.length} setups</span>
       </div>
       <Panel bodyClass="p-0">
         {isLoading ? <Loading /> : <DataTable rows={rows} rowKey={(r) => r.id} onRow={(r) => setSelId(r.id)} selected={selId} cols={[
@@ -55,7 +55,7 @@ function SignalsCenter() {
         ]} />}
       </Panel>
       <Sheet open={!!sel} onOpenChange={(o) => !o && setSelId(null)}>
-        <SheetContent className="w-[480px] overflow-y-auto sm:max-w-[480px]">{sel && <SignalDetail s={sel} />}</SheetContent>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-[480px]">{sel && <SignalDetail s={sel} />}</SheetContent>
       </Sheet>
     </div>
   );
