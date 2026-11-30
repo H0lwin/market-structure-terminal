@@ -11,19 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BacktestingRouteImport } from './routes/backtesting'
-import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as ChartRouteImport } from './routes/chart'
 import { Route as DataSourcesRouteImport } from './routes/data-sources'
-import { Route as LiquidityRouteImport } from './routes/liquidity'
-import { Route as MarketConditionsRouteImport } from './routes/market-conditions'
-import { Route as MarketStructureRouteImport } from './routes/market-structure'
 import { Route as MarketWatchRouteImport } from './routes/market-watch'
 import { Route as MultiTimeframeRouteImport } from './routes/multi-timeframe'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignalManagementRouteImport } from './routes/signal-management'
 import { Route as SignalsRouteImport } from './routes/signals'
 import { Route as StatisticsRouteImport } from './routes/statistics'
-import { Route as StrategyLabRouteImport } from './routes/strategy-lab'
 import { Route as SystemRouteImport } from './routes/system'
 
 const IndexRoute = IndexRouteImport.update({
@@ -36,11 +31,6 @@ const BacktestingRoute = BacktestingRouteImport.update({
   path: '/backtesting',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CalendarRoute = CalendarRouteImport.update({
-  id: '/calendar',
-  path: '/calendar',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ChartRoute = ChartRouteImport.update({
   id: '/chart',
   path: '/chart',
@@ -49,21 +39,6 @@ const ChartRoute = ChartRouteImport.update({
 const DataSourcesRoute = DataSourcesRouteImport.update({
   id: '/data-sources',
   path: '/data-sources',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LiquidityRoute = LiquidityRouteImport.update({
-  id: '/liquidity',
-  path: '/liquidity',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MarketConditionsRoute = MarketConditionsRouteImport.update({
-  id: '/market-conditions',
-  path: '/market-conditions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MarketStructureRoute = MarketStructureRouteImport.update({
-  id: '/market-structure',
-  path: '/market-structure',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketWatchRoute = MarketWatchRouteImport.update({
@@ -96,11 +71,6 @@ const StatisticsRoute = StatisticsRouteImport.update({
   path: '/statistics',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StrategyLabRoute = StrategyLabRouteImport.update({
-  id: '/strategy-lab',
-  path: '/strategy-lab',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SystemRoute = SystemRouteImport.update({
   id: '/system',
   path: '/system',
@@ -110,56 +80,41 @@ const SystemRoute = SystemRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/backtesting': typeof BacktestingRoute
-  '/calendar': typeof CalendarRoute
   '/chart': typeof ChartRoute
   '/data-sources': typeof DataSourcesRoute
-  '/liquidity': typeof LiquidityRoute
-  '/market-conditions': typeof MarketConditionsRoute
-  '/market-structure': typeof MarketStructureRoute
   '/market-watch': typeof MarketWatchRoute
   '/multi-timeframe': typeof MultiTimeframeRoute
   '/settings': typeof SettingsRoute
   '/signal-management': typeof SignalManagementRoute
   '/signals': typeof SignalsRoute
   '/statistics': typeof StatisticsRoute
-  '/strategy-lab': typeof StrategyLabRoute
   '/system': typeof SystemRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/backtesting': typeof BacktestingRoute
-  '/calendar': typeof CalendarRoute
   '/chart': typeof ChartRoute
   '/data-sources': typeof DataSourcesRoute
-  '/liquidity': typeof LiquidityRoute
-  '/market-conditions': typeof MarketConditionsRoute
-  '/market-structure': typeof MarketStructureRoute
   '/market-watch': typeof MarketWatchRoute
   '/multi-timeframe': typeof MultiTimeframeRoute
   '/settings': typeof SettingsRoute
   '/signal-management': typeof SignalManagementRoute
   '/signals': typeof SignalsRoute
   '/statistics': typeof StatisticsRoute
-  '/strategy-lab': typeof StrategyLabRoute
   '/system': typeof SystemRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/backtesting': typeof BacktestingRoute
-  '/calendar': typeof CalendarRoute
   '/chart': typeof ChartRoute
   '/data-sources': typeof DataSourcesRoute
-  '/liquidity': typeof LiquidityRoute
-  '/market-conditions': typeof MarketConditionsRoute
-  '/market-structure': typeof MarketStructureRoute
   '/market-watch': typeof MarketWatchRoute
   '/multi-timeframe': typeof MultiTimeframeRoute
   '/settings': typeof SettingsRoute
   '/signal-management': typeof SignalManagementRoute
   '/signals': typeof SignalsRoute
   '/statistics': typeof StatisticsRoute
-  '/strategy-lab': typeof StrategyLabRoute
   '/system': typeof SystemRoute
 }
 export interface FileRouteTypes {
@@ -167,74 +122,54 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/backtesting'
-    | '/calendar'
     | '/chart'
     | '/data-sources'
-    | '/liquidity'
-    | '/market-conditions'
-    | '/market-structure'
     | '/market-watch'
     | '/multi-timeframe'
     | '/settings'
     | '/signal-management'
     | '/signals'
     | '/statistics'
-    | '/strategy-lab'
     | '/system'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/backtesting'
-    | '/calendar'
     | '/chart'
     | '/data-sources'
-    | '/liquidity'
-    | '/market-conditions'
-    | '/market-structure'
     | '/market-watch'
     | '/multi-timeframe'
     | '/settings'
     | '/signal-management'
     | '/signals'
     | '/statistics'
-    | '/strategy-lab'
     | '/system'
   id:
     | '__root__'
     | '/'
     | '/backtesting'
-    | '/calendar'
     | '/chart'
     | '/data-sources'
-    | '/liquidity'
-    | '/market-conditions'
-    | '/market-structure'
     | '/market-watch'
     | '/multi-timeframe'
     | '/settings'
     | '/signal-management'
     | '/signals'
     | '/statistics'
-    | '/strategy-lab'
     | '/system'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BacktestingRoute: typeof BacktestingRoute
-  CalendarRoute: typeof CalendarRoute
   ChartRoute: typeof ChartRoute
   DataSourcesRoute: typeof DataSourcesRoute
-  LiquidityRoute: typeof LiquidityRoute
-  MarketConditionsRoute: typeof MarketConditionsRoute
-  MarketStructureRoute: typeof MarketStructureRoute
   MarketWatchRoute: typeof MarketWatchRoute
   MultiTimeframeRoute: typeof MultiTimeframeRoute
   SettingsRoute: typeof SettingsRoute
   SignalManagementRoute: typeof SignalManagementRoute
   SignalsRoute: typeof SignalsRoute
   StatisticsRoute: typeof StatisticsRoute
-  StrategyLabRoute: typeof StrategyLabRoute
   SystemRoute: typeof SystemRoute
 }
 
@@ -254,13 +189,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BacktestingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/calendar': {
-      id: '/calendar'
-      path: '/calendar'
-      fullPath: '/calendar'
-      preLoaderRoute: typeof CalendarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/chart': {
       id: '/chart'
       path: '/chart'
@@ -273,27 +201,6 @@ declare module '@tanstack/react-router' {
       path: '/data-sources'
       fullPath: '/data-sources'
       preLoaderRoute: typeof DataSourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/liquidity': {
-      id: '/liquidity'
-      path: '/liquidity'
-      fullPath: '/liquidity'
-      preLoaderRoute: typeof LiquidityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/market-conditions': {
-      id: '/market-conditions'
-      path: '/market-conditions'
-      fullPath: '/market-conditions'
-      preLoaderRoute: typeof MarketConditionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/market-structure': {
-      id: '/market-structure'
-      path: '/market-structure'
-      fullPath: '/market-structure'
-      preLoaderRoute: typeof MarketStructureRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/market-watch': {
@@ -338,13 +245,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatisticsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/strategy-lab': {
-      id: '/strategy-lab'
-      path: '/strategy-lab'
-      fullPath: '/strategy-lab'
-      preLoaderRoute: typeof StrategyLabRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/system': {
       id: '/system'
       path: '/system'
@@ -358,19 +258,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BacktestingRoute: BacktestingRoute,
-  CalendarRoute: CalendarRoute,
   ChartRoute: ChartRoute,
   DataSourcesRoute: DataSourcesRoute,
-  LiquidityRoute: LiquidityRoute,
-  MarketConditionsRoute: MarketConditionsRoute,
-  MarketStructureRoute: MarketStructureRoute,
   MarketWatchRoute: MarketWatchRoute,
   MultiTimeframeRoute: MultiTimeframeRoute,
   SettingsRoute: SettingsRoute,
   SignalManagementRoute: SignalManagementRoute,
   SignalsRoute: SignalsRoute,
   StatisticsRoute: StatisticsRoute,
-  StrategyLabRoute: StrategyLabRoute,
   SystemRoute: SystemRoute,
 }
 export const routeTree = rootRouteImport

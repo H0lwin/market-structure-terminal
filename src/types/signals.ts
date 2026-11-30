@@ -11,6 +11,9 @@ export interface StatusChange { status: SignalStatus; at: number; note?: string 
 
 export interface Signal {
   id: string;
+  setupId?: string;
+  pattern?: string | null;
+  closedAt?: number | null;
   symbol: string;
   direction: Direction;
   strategy: string;
@@ -20,14 +23,14 @@ export interface Signal {
   stopLoss: number;
   tp1: number;
   tp2: number;
-  tp3: number;
+  tp3: number | null;
   /** Structural setup quality, 0-100. NOT a probability. */
   structureQuality: number;
   /** Historical win rate of this strategy on this market, from a defined demo dataset. */
-  historicalWinRate: number;
+  historicalWinRate: number | null;
   sampleSize: number;
   createdAt: number;
-  expiresAt: number;
+  expiresAt: number | null;
   status: SignalStatus;
   history: StatusChange[];
   notes: string;

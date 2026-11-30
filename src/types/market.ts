@@ -21,9 +21,14 @@ export interface Ticker {
   high24h: number;
   low24h: number;
   volume: number;
-  volatility: number; // ATR % of price
+  volatility?: number; // demo ATR % of price
   trend: Bias;
-  condition: MarketCondition;
+  condition?: MarketCondition;
+  exchangeSymbol?: string;
+  digits?: number;
+  tickSize?: number;
+  rangePct?: number;
+  updatedAt?: number;
 }
 
 export interface Candle {
@@ -35,7 +40,7 @@ export interface Candle {
   volume: number;
 }
 
-export type StructureEventType = "BOS" | "CHoCH" | "MSS";
+export type StructureEventType = "BOS" | "CHoCH" | "MSS" | "Breakout";
 export interface StructureEvent {
   id: string;
   type: StructureEventType;
@@ -46,7 +51,7 @@ export interface StructureEvent {
   confirmedAt: number | null;
   timeframe: Timeframe;
   status: "Confirmed" | "Pending" | "Invalidated";
-  scope: "Major" | "Minor";
+  scope: "Major" | "Minor" | "ASE";
 }
 
 export interface Zone {
@@ -75,13 +80,14 @@ export interface LiquidityEvent {
 export interface StructureSummary {
   majorTrend: Bias;
   minorTrend: Bias;
-  phase: "Accumulation" | "Markup" | "Distribution" | "Markdown";
+  phase: "Accumulation" | "Markup" | "Distribution" | "Markdown" | null;
   lastBos: StructureEvent | null;
   lastChoch: StructureEvent | null;
-  protectedHigh: number;
-  protectedLow: number;
+  lastBreakout?: StructureEvent | null;
+  protectedHigh: number | null;
+  protectedLow: number | null;
   bias: Bias;
-  quality: number;
+  quality: number | null;
 }
 
 export interface ChartAnalysis {
@@ -89,4 +95,22 @@ export interface ChartAnalysis {
   events: StructureEvent[];
   zones: Zone[];
   liquidity: LiquidityEvent[];
+  trendlines?: Trendline[];
 }
+
+export interface Trendline {
+  id: string;
+  direction: Bias;
+  startTime: number;
+  startPrice: number;
+  endTime: number;
+  endPrice: number;
+}
+
+export type ASEPreset = "Conservative" | "Balanced" | "Aggressive";
+export interface ASEOptions {
+  preset: ASEPreset;
+  mode: "chart" | "multi";
+  minRR: number | null;
+}
+export const DEFAULT_ASE: ASEOptions = { preset: "Balanced", mode: "chart", minRR: null };

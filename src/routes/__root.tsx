@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { TopBar } from "@/components/layout/TopBar";
@@ -19,7 +19,6 @@ import { Toaster } from "@/components/ui/sonner";
 import { useUI } from "@/stores/ui";
 import { useSignalTracking } from "@/stores/signals";
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -46,9 +45,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -90,12 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Meridian — Market Analysis Terminal" },
-      { name: "description", content: "Professional market analysis and signal terminal for crypto, forex and gold." },
+      { name: "description", content: "Toobit USDT-M futures market data and ASE structure analysis." },
       { property: "og:title", content: "Meridian — Market Analysis Terminal" },
-      { property: "og:description", content: "Professional market analysis and signal terminal for crypto, forex and gold." },
+      { property: "og:description", content: "Toobit USDT-M futures market data and ASE structure analysis." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -121,10 +116,28 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <StartupLoader />
         {children}
         <Scripts />
       </body>
     </html>
+  );
+}
+
+function StartupLoader() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(false), 800);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+  return (
+    <div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-background text-foreground">
+      <div className="flex flex-col items-center gap-4">
+        <span className="font-mono text-lg font-semibold">By Anes &amp; Shayan</span>
+        <span aria-hidden="true" className="size-5 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+      </div>
+    </div>
   );
 }
 

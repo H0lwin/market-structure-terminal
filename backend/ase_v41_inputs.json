@@ -1,0 +1,1421 @@
+[
+  {
+    "key": "preset",
+    "label": "Strictness preset",
+    "group": "Presets",
+    "kind": "string",
+    "default": "Balanced",
+    "choices": [
+      "Conservative",
+      "Balanced",
+      "Aggressive"
+    ]
+  },
+  {
+    "key": "mode",
+    "label": "Timeframe preset",
+    "group": "Presets",
+    "kind": "string",
+    "default": "manual",
+    "choices": [
+      "manual",
+      "chart",
+      "multi"
+    ]
+  },
+  {
+    "key": "preset_htf",
+    "label": "Preset HTF (structure + breakout)",
+    "group": "Presets",
+    "kind": "timeframe",
+    "default": "4h"
+  },
+  {
+    "key": "preset_ltf",
+    "label": "Preset LTF (departure, retest, Pin Bar, confirmation)",
+    "group": "Presets",
+    "kind": "timeframe",
+    "default": "15m"
+  },
+  {
+    "key": "tf_struct",
+    "label": "Structure timeframe",
+    "group": "Stage timeframes",
+    "kind": "timeframe",
+    "default": ""
+  },
+  {
+    "key": "tf_brk",
+    "label": "Breakout timeframe",
+    "group": "Stage timeframes",
+    "kind": "timeframe",
+    "default": ""
+  },
+  {
+    "key": "tf_dep",
+    "label": "Departure timeframe",
+    "group": "Stage timeframes",
+    "kind": "timeframe",
+    "default": ""
+  },
+  {
+    "key": "tf_rt",
+    "label": "Retest timeframe",
+    "group": "Stage timeframes",
+    "kind": "timeframe",
+    "default": ""
+  },
+  {
+    "key": "tf_pin",
+    "label": "Pin Bar / entry-pattern timeframe",
+    "group": "Stage timeframes",
+    "kind": "timeframe",
+    "default": ""
+  },
+  {
+    "key": "tf_conf",
+    "label": "Confirmation timeframe",
+    "group": "Stage timeframes",
+    "kind": "timeframe",
+    "default": ""
+  },
+  {
+    "key": "rt_detect",
+    "label": "Retest detection feed",
+    "group": "Stage timeframes",
+    "kind": "string",
+    "default": "Finest of retest / pin / confirmation",
+    "choices": [
+      "Finest of retest / pin / confirmation",
+      "Retest timeframe"
+    ]
+  },
+  {
+    "key": "piv_len",
+    "label": "Pivot length (structure bars each side)",
+    "group": "Structure",
+    "kind": "int",
+    "default": 5,
+    "min": 2,
+    "max": 30,
+    "step": 1
+  },
+  {
+    "key": "major_mult",
+    "label": "Major pivot multiplier",
+    "group": "Structure",
+    "kind": "int",
+    "default": 3,
+    "min": 2,
+    "max": 8,
+    "step": 1
+  },
+  {
+    "key": "atr_len",
+    "label": "ATR period (all stages)",
+    "group": "Structure",
+    "kind": "int",
+    "default": 14,
+    "min": 2,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "min_swing",
+    "label": "Min pivot prominence (structure ATR)",
+    "group": "Structure",
+    "kind": "float",
+    "default": 0.8,
+    "min": 0.1,
+    "max": 10.0,
+    "step": 0.1
+  },
+  {
+    "key": "cluster_tol",
+    "label": "Join tolerance (ATR)",
+    "group": "Structure",
+    "kind": "float",
+    "default": 0.45,
+    "min": 0.05,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "z_min_w",
+    "label": "Min zone thickness (ATR)",
+    "group": "Structure",
+    "kind": "float",
+    "default": 0.2,
+    "min": 0.05,
+    "max": 2.0,
+    "step": 0.05
+  },
+  {
+    "key": "z_max_w",
+    "label": "Max zone width (ATR)",
+    "group": "Structure",
+    "kind": "float",
+    "default": 1.0,
+    "min": 0.2,
+    "max": 5.0,
+    "step": 0.1
+  },
+  {
+    "key": "z_min_touches",
+    "label": "Min validated touches to display / trade",
+    "group": "Structure",
+    "kind": "int",
+    "default": 2,
+    "min": 1,
+    "max": 10,
+    "step": 1
+  },
+  {
+    "key": "min_react",
+    "label": "Min validated reaction (ATR)",
+    "group": "Structure",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.1,
+    "max": 5.0,
+    "step": 0.1
+  },
+  {
+    "key": "touch_gap",
+    "label": "Min structure bars between independent touches",
+    "group": "Structure",
+    "kind": "int",
+    "default": 8,
+    "min": 2,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "lookback",
+    "label": "Detection lookback (candles per timeframe)",
+    "group": "Structure",
+    "kind": "int",
+    "default": 5000,
+    "min": 300,
+    "max": 20000,
+    "step": 1
+  },
+  {
+    "key": "react_win",
+    "label": "Reaction window (structure bars)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 6,
+    "min": 2,
+    "max": 30,
+    "step": 1
+  },
+  {
+    "key": "brk_mode",
+    "label": "Breakout confirmation mode",
+    "group": "Breakout and lifecycle",
+    "kind": "string",
+    "default": "1 close + quality",
+    "choices": [
+      "N closes",
+      "1 close + quality"
+    ]
+  },
+  {
+    "key": "brk_atr",
+    "label": "Breakout attempt: first close beyond structure by (breakout ATR)",
+    "group": "Breakout and lifecycle",
+    "kind": "float",
+    "default": 0.25,
+    "min": 0.0,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "brk_confirm",
+    "label": "Breakout-TF closes outside structure to confirm (N closes mode)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 2,
+    "min": 1,
+    "max": 6,
+    "step": 1
+  },
+  {
+    "key": "brk_min_close",
+    "label": "Final confirming close beyond structure by (breakout ATR)",
+    "group": "Breakout and lifecycle",
+    "kind": "float",
+    "default": 0.15,
+    "min": 0.0,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "brk_min_q",
+    "label": "Min breakout candle quality (0-100)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 40,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "brk_weak_mode",
+    "label": "Slow / low-quality breakout handling",
+    "group": "Breakout and lifecycle",
+    "kind": "string",
+    "default": "Reset tracker",
+    "choices": [
+      "Reset tracker",
+      "Accept as low-quality",
+      "Retire (legacy)"
+    ]
+  },
+  {
+    "key": "use_vol_score",
+    "label": "Include volume in breakout quality score",
+    "group": "Breakout and lifecycle",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "use_brk_vol",
+    "label": "Require minimum breakout volume",
+    "group": "Breakout and lifecycle",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "brk_vol_mult",
+    "label": "Min breakout volume x 20-candle average",
+    "group": "Breakout and lifecycle",
+    "kind": "float",
+    "default": 1.3,
+    "min": 1.0,
+    "max": 5.0,
+    "step": 0.1
+  },
+  {
+    "key": "dep_win",
+    "label": "Departure timeout (Departure-TF candles)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 20,
+    "min": 1,
+    "max": 500,
+    "step": 1
+  },
+  {
+    "key": "retest_win",
+    "label": "Retest timeout (candles of the Retest timeframe after departure)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 40,
+    "min": 1,
+    "max": 1000,
+    "step": 1
+  },
+  {
+    "key": "pin_win",
+    "label": "Pin Bar wait after a valid retest (Pin-TF candles, incl. the same candle)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 3,
+    "min": 1,
+    "max": 50,
+    "step": 1
+  },
+  {
+    "key": "max_age_h",
+    "label": "Max overall setup age before the Pin Bar (hours, 0 = off)",
+    "group": "Breakout and lifecycle",
+    "kind": "float",
+    "default": 0.0,
+    "min": 0.0,
+    "max": 2000.0,
+    "step": 1.0
+  },
+  {
+    "key": "broken_keep",
+    "label": "Keep finished setups (chart bars)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 60,
+    "min": 10,
+    "max": 500,
+    "step": 1
+  },
+  {
+    "key": "z_max_age",
+    "label": "Max zone age (structure bars)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 1000,
+    "min": 100,
+    "max": 5000,
+    "step": 1
+  },
+  {
+    "key": "rec_half",
+    "label": "Recency half-life (structure bars)",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 200,
+    "min": 20,
+    "max": 2000,
+    "step": 1
+  },
+  {
+    "key": "flip_min_t",
+    "label": "Role reversal: min touches of the NEW role epoch to trade",
+    "group": "Breakout and lifecycle",
+    "kind": "int",
+    "default": 1,
+    "min": 1,
+    "max": 10,
+    "step": 1
+  },
+  {
+    "key": "conf_bonus",
+    "label": "Confluence bonus per additional structure sharing a setup (quality points)",
+    "group": "Breakout and lifecycle",
+    "kind": "float",
+    "default": 5.0,
+    "min": 0.0,
+    "max": 20.0,
+    "step": 0.5
+  },
+  {
+    "key": "conf_max",
+    "label": "Max total confluence bonus",
+    "group": "Breakout and lifecycle",
+    "kind": "float",
+    "default": 10.0,
+    "min": 0.0,
+    "max": 30.0,
+    "step": 0.5
+  },
+  {
+    "key": "tr_anchor_atr",
+    "label": "Min anchor prominence (ATR)",
+    "group": "Trendlines and channels",
+    "kind": "float",
+    "default": 1.2,
+    "min": 0.3,
+    "max": 10.0,
+    "step": 0.1
+  },
+  {
+    "key": "tr_min_valid",
+    "label": "Min independent validated contacts (excl. anchors)",
+    "group": "Trendlines and channels",
+    "kind": "int",
+    "default": 1,
+    "min": 0,
+    "max": 6,
+    "step": 1
+  },
+  {
+    "key": "tr_tol_atr",
+    "label": "Contact tolerance (ATR at that bar)",
+    "group": "Trendlines and channels",
+    "kind": "float",
+    "default": 0.3,
+    "min": 0.05,
+    "max": 2.0,
+    "step": 0.05
+  },
+  {
+    "key": "tr_max_viol",
+    "label": "Max invalidating closes",
+    "group": "Trendlines and channels",
+    "kind": "int",
+    "default": 1,
+    "min": 0,
+    "max": 10,
+    "step": 1
+  },
+  {
+    "key": "tr_max_age",
+    "label": "Max trendline age (structure bars)",
+    "group": "Trendlines and channels",
+    "kind": "int",
+    "default": 400,
+    "min": 50,
+    "max": 900,
+    "step": 1
+  },
+  {
+    "key": "tr_min_slope",
+    "label": "Min slope (ATR per structure bar)",
+    "group": "Trendlines and channels",
+    "kind": "float",
+    "default": 0.003,
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.001
+  },
+  {
+    "key": "tr_max_slope",
+    "label": "Max slope (ATR per structure bar)",
+    "group": "Trendlines and channels",
+    "kind": "float",
+    "default": 0.3,
+    "min": 0.01,
+    "max": 3.0,
+    "step": 0.01
+  },
+  {
+    "key": "tr_min_gap",
+    "label": "Min structure bars between anchors",
+    "group": "Trendlines and channels",
+    "kind": "int",
+    "default": 15,
+    "min": 3,
+    "max": 200,
+    "step": 1
+  },
+  {
+    "key": "tr_look",
+    "label": "Recent anchors considered",
+    "group": "Trendlines and channels",
+    "kind": "int",
+    "default": 14,
+    "min": 4,
+    "max": 20,
+    "step": 1
+  },
+  {
+    "key": "ch_min_w",
+    "label": "Channel min width (ATR)",
+    "group": "Trendlines and channels",
+    "kind": "float",
+    "default": 1.5,
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.1
+  },
+  {
+    "key": "ch_max_w",
+    "label": "Channel max width (ATR)",
+    "group": "Trendlines and channels",
+    "kind": "float",
+    "default": 12.0,
+    "min": 2.0,
+    "max": 40.0,
+    "step": 0.5
+  },
+  {
+    "key": "use_rising_sup",
+    "label": "Line type: rising support",
+    "group": "Trendlines and channels",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "use_falling_res",
+    "label": "Line type: falling resistance",
+    "group": "Trendlines and channels",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "use_falling_sup",
+    "label": "Line type: falling support (wedge)",
+    "group": "Trendlines and channels",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "use_rising_res",
+    "label": "Line type: rising resistance (wedge)",
+    "group": "Trendlines and channels",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "use_chan_brk",
+    "label": "Trade breakouts of the channel boundary (separate source type)",
+    "group": "Trendlines and channels",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "w_touch",
+    "label": "Weight: validated interactions",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 20,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "w_react",
+    "label": "Weight: reaction (magnitude x consistency)",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 25,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "w_rej",
+    "label": "Weight: rejection quality",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "w_struct",
+    "label": "Weight: structural significance",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 20,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "w_vol",
+    "label": "Weight: volume (auto-dropped if no volume)",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "w_rec",
+    "label": "Weight: recency",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 5,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "z_min_score",
+    "label": "Min zone score to display / trade",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 40,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "tr_min_score",
+    "label": "Min trendline score to display / trade",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 45,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "mod_min",
+    "label": "'Moderate' from score",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 50,
+    "min": 1,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "strong_min",
+    "label": "'Strong' from score",
+    "group": "Scoring",
+    "kind": "int",
+    "default": 70,
+    "min": 1,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "dep_min",
+    "label": "Departure: min distance from broken structure (ATR)",
+    "group": "Departure and retest",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.1,
+    "max": 5.0,
+    "step": 0.05
+  },
+  {
+    "key": "use_dep",
+    "label": "Require a Departure stage",
+    "group": "Departure and retest",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "dep_atr_ref",
+    "label": "Departure ATR reference",
+    "group": "Departure and retest",
+    "kind": "string",
+    "default": "Frozen breakout",
+    "choices": [
+      "Frozen breakout",
+      "Departure TF"
+    ]
+  },
+  {
+    "key": "rt_near",
+    "label": "Retest approach tolerance, breakout side (frozen breakout ATR)",
+    "group": "Departure and retest",
+    "kind": "float",
+    "default": 0.25,
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.05
+  },
+  {
+    "key": "rt_pen",
+    "label": "Max retest penetration beyond structure (frozen breakout ATR)",
+    "group": "Departure and retest",
+    "kind": "float",
+    "default": 0.4,
+    "min": 0.05,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "hard_inv",
+    "label": "Hard invalidation distance beyond structure (frozen breakout ATR)",
+    "group": "Departure and retest",
+    "kind": "float",
+    "default": 0.8,
+    "min": 0.1,
+    "max": 5.0,
+    "step": 0.05
+  },
+  {
+    "key": "hard_inv_mode",
+    "label": "Hard invalidation trigger",
+    "group": "Departure and retest",
+    "kind": "string",
+    "default": "Close",
+    "choices": [
+      "Close",
+      "Wick"
+    ]
+  },
+  {
+    "key": "max_episodes",
+    "label": "Max retest episodes per setup",
+    "group": "Departure and retest",
+    "kind": "int",
+    "default": 3,
+    "min": 1,
+    "max": 10,
+    "step": 1
+  },
+  {
+    "key": "rt_min_q",
+    "label": "Retest minimum quality to accept a Pin Bar (0-100)",
+    "group": "Departure and retest",
+    "kind": "int",
+    "default": 25,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "pin_min_rng",
+    "label": "Pin: min candle range (Pin-TF ATR)",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.1,
+    "max": 5.0,
+    "step": 0.05
+  },
+  {
+    "key": "pin_wick_rng",
+    "label": "Pin: min rejection wick / range",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.3,
+    "max": 0.95,
+    "step": 0.05
+  },
+  {
+    "key": "pin_wick_body",
+    "label": "Pin: min rejection wick / body",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 2.0,
+    "min": 0.0,
+    "max": 10.0,
+    "step": 0.1
+  },
+  {
+    "key": "pin_max_opp",
+    "label": "Pin: max opposite wick / range",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.25,
+    "min": 0.0,
+    "max": 0.8,
+    "step": 0.05
+  },
+  {
+    "key": "pin_max_body",
+    "label": "Pin: max body / range",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.35,
+    "min": 0.05,
+    "max": 0.9,
+    "step": 0.05
+  },
+  {
+    "key": "pin_min_loc",
+    "label": "Pin: min close location",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.5,
+    "max": 1.0,
+    "step": 0.05
+  },
+  {
+    "key": "pin_max_dist",
+    "label": "Pin: max distance of rejection extreme from structure (frozen ATR)",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.35,
+    "min": 0.0,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "pin_max_pen",
+    "label": "Pin: max penetration beyond structure (frozen ATR)",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.4,
+    "min": 0.0,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "pin_req_dir",
+    "label": "Pin: require candle body in trade direction",
+    "group": "Pin bar",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "pin_req_sweep",
+    "label": "Pin: require lower low / higher high than previous Pin-TF candle (optional)",
+    "group": "Pin bar",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "pin_leg",
+    "label": "Pin: min pullback leg before the candle (Pin-TF ATR)",
+    "group": "Pin bar",
+    "kind": "float",
+    "default": 0.5,
+    "min": 0.0,
+    "max": 5.0,
+    "step": 0.1
+  },
+  {
+    "key": "pin_min_q",
+    "label": "Pin: min quality score (0-100)",
+    "group": "Pin bar",
+    "kind": "int",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "pin_inv_mode",
+    "label": "Pin invalidation trigger (level = stop level)",
+    "group": "Pin bar",
+    "kind": "string",
+    "default": "Wick",
+    "choices": [
+      "Wick",
+      "Close"
+    ]
+  },
+  {
+    "key": "conf_win",
+    "label": "Confirmation timeout (Confirmation-TF candles)",
+    "group": "Confirmation",
+    "kind": "int",
+    "default": 3,
+    "min": 1,
+    "max": 50,
+    "step": 1
+  },
+  {
+    "key": "conf_body_min",
+    "label": "Confirmation: min directional body / range",
+    "group": "Confirmation",
+    "kind": "float",
+    "default": 0.4,
+    "min": 0.0,
+    "max": 1.0,
+    "step": 0.05
+  },
+  {
+    "key": "conf_loc_min",
+    "label": "Confirmation: min close location",
+    "group": "Confirmation",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.5,
+    "max": 1.0,
+    "step": 0.05
+  },
+  {
+    "key": "conf_dist",
+    "label": "Confirmation: min close beyond Pin Bar extreme (Confirmation-TF ATR)",
+    "group": "Confirmation",
+    "kind": "float",
+    "default": 0.05,
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.01
+  },
+  {
+    "key": "conf_min_q",
+    "label": "Confirmation: min quality score (0-100)",
+    "group": "Confirmation",
+    "kind": "int",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "sl_buf",
+    "label": "Stop: ATR buffer beyond Pin Bar extreme",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 0.2,
+    "min": 0.0,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "sl_atr_ref",
+    "label": "Stop ATR reference",
+    "group": "Entry and risk",
+    "kind": "string",
+    "default": "Pin Bar TF",
+    "choices": [
+      "Pin Bar TF",
+      "Confirmation TF",
+      "Structure TF",
+      "Frozen breakout"
+    ]
+  },
+  {
+    "key": "tp_mode",
+    "label": "TP1 method",
+    "group": "Entry and risk",
+    "kind": "string",
+    "default": "Structure (R fallback)",
+    "choices": [
+      "Structure (R fallback)",
+      "R multiple"
+    ]
+  },
+  {
+    "key": "tp_r1",
+    "label": "TP1 R multiple",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 1.5,
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.1
+  },
+  {
+    "key": "tp_r2",
+    "label": "TP2 R multiple",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 3.0,
+    "min": 0.6,
+    "max": 20.0,
+    "step": 0.1
+  },
+  {
+    "key": "tp_off",
+    "label": "Structure target safety offset (Confirmation ATR)",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 0.1,
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.05
+  },
+  {
+    "key": "tp_cap",
+    "label": "Cap TP1 at the nearest opposing structure; TP2 = next structure",
+    "group": "Entry and risk",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "use_min_rr",
+    "label": "Reject entry if reward to nearest opposing structure is too small",
+    "group": "Entry and risk",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "min_rr",
+    "label": "Min R:R to nearest opposing structure",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 1.5,
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.1
+  },
+  {
+    "key": "use_risk_gates",
+    "label": "Risk gates before ENTRY",
+    "group": "Entry and risk",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "max_risk_atr",
+    "label": "Gate: max risk (frozen breakout ATR)",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 3.5,
+    "min": 0.5,
+    "max": 20.0,
+    "step": 0.1
+  },
+  {
+    "key": "min_stop_atr",
+    "label": "Gate: min stop distance (frozen breakout ATR)",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 0.3,
+    "min": 0.0,
+    "max": 5.0,
+    "step": 0.05
+  },
+  {
+    "key": "max_conf_rng",
+    "label": "Gate: max confirmation-candle range (confirmation ATR)",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 3.0,
+    "min": 0.5,
+    "max": 20.0,
+    "step": 0.1
+  },
+  {
+    "key": "entry_mode",
+    "label": "Entry mode",
+    "group": "Entry and risk",
+    "kind": "string",
+    "default": "Confirmation close",
+    "choices": [
+      "Confirmation close",
+      "Stop entry beyond Pin trigger"
+    ]
+  },
+  {
+    "key": "stop_entry_buf",
+    "label": "Stop entry: offset beyond trigger (confirmation ATR)",
+    "group": "Entry and risk",
+    "kind": "float",
+    "default": 0.05,
+    "min": 0.0,
+    "max": 2.0,
+    "step": 0.01
+  },
+  {
+    "key": "stop_entry_exp",
+    "label": "Stop entry: expiry (confirmation-TF candles after the Pin Bar)",
+    "group": "Entry and risk",
+    "kind": "int",
+    "default": 6,
+    "min": 1,
+    "max": 100,
+    "step": 1
+  },
+  {
+    "key": "alert_scope",
+    "label": "Alert scope (single unified alert() mode, JSON payload)",
+    "group": "Alerts",
+    "kind": "string",
+    "default": "ENTRY only",
+    "choices": [
+      "ENTRY only",
+      "All stage events"
+    ]
+  },
+  {
+    "key": "ctx_htf_on",
+    "label": "Filter: HTF trend direction (EMA slope)",
+    "group": "Context filters",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "ctx_htf_tf",
+    "label": "  HTF for the trend filter",
+    "group": "Context filters",
+    "kind": "timeframe",
+    "default": "4h"
+  },
+  {
+    "key": "ctx_htf_len",
+    "label": "  EMA length",
+    "group": "Context filters",
+    "kind": "int",
+    "default": 50,
+    "min": 5,
+    "max": 400,
+    "step": 1
+  },
+  {
+    "key": "ctx_slope_bars",
+    "label": "  Slope measured over N HTF bars",
+    "group": "Context filters",
+    "kind": "int",
+    "default": 3,
+    "min": 1,
+    "max": 20,
+    "step": 1
+  },
+  {
+    "key": "ctx_sess_on",
+    "label": "Filter: session (exchange time, whole hours)",
+    "group": "Context filters",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "ctx_sess_start",
+    "label": "  Session start hour",
+    "group": "Context filters",
+    "kind": "int",
+    "default": 7,
+    "min": 0,
+    "max": 23,
+    "step": 1
+  },
+  {
+    "key": "ctx_sess_end",
+    "label": "  Session end hour (exclusive)",
+    "group": "Context filters",
+    "kind": "int",
+    "default": 20,
+    "min": 0,
+    "max": 23,
+    "step": 1
+  },
+  {
+    "key": "ctx_atr_on",
+    "label": "Filter: ATR regime (structure ATR / its 50-bar average)",
+    "group": "Context filters",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "ctx_atr_min",
+    "label": "  Min ratio",
+    "group": "Context filters",
+    "kind": "float",
+    "default": 0.6,
+    "min": 0.1,
+    "max": 3.0,
+    "step": 0.05
+  },
+  {
+    "key": "ctx_atr_max",
+    "label": "  Max ratio",
+    "group": "Context filters",
+    "kind": "float",
+    "default": 2.5,
+    "min": 0.5,
+    "max": 10.0,
+    "step": 0.05
+  },
+  {
+    "key": "ctx_cool_on",
+    "label": "Filter: cooldown after ENTRY / SL on the same level",
+    "group": "Context filters",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "ctx_cool_h",
+    "label": "  Cooldown (hours)",
+    "group": "Context filters",
+    "kind": "float",
+    "default": 12.0,
+    "min": 0.5,
+    "max": 500.0,
+    "step": 0.5
+  },
+  {
+    "key": "be_after_tp1",
+    "label": "Tracker: move stop to entry after TP1",
+    "group": "Tracker and diagnostics",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "tp1_share",
+    "label": "Tracker: % of position closed at TP1",
+    "group": "Tracker and diagnostics",
+    "kind": "float",
+    "default": 50.0,
+    "min": 10.0,
+    "max": 90.0,
+    "step": 5.0
+  },
+  {
+    "key": "show_stats",
+    "label": "Statistics table",
+    "group": "Tracker and diagnostics",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "show_funnel",
+    "label": "Funnel table",
+    "group": "Tracker and diagnostics",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "debug",
+    "label": "DEBUG: log stage transitions with timestamps (Pine Logs)",
+    "group": "Tracker and diagnostics",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "debug_assert",
+    "label": "DEBUG: runtime.error on a timestamp-invariant violation",
+    "group": "Tracker and diagnostics",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "show_maj_sup",
+    "label": "Major support zones",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_min_sup",
+    "label": "Minor support zones",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_maj_res",
+    "label": "Major resistance zones",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_min_res",
+    "label": "Minor resistance zones",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_bull",
+    "label": "Support trendlines",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_bear",
+    "label": "Resistance trendlines",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_chan",
+    "label": "Channels (validated only)",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_hist",
+    "label": "Show finished setups (invalidated / expired)",
+    "group": "Display",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "show_labels",
+    "label": "Labels",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_score",
+    "label": "  - numeric score",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_state",
+    "label": "  - lifecycle state",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_events",
+    "label": "Event markers (drawn at the event candle's own time)",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_levels",
+    "label": "Entry / SL / TP lines on confirmed entries",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "hindsight",
+    "label": "HINDSIGHT: start structure drawings at pivot candle",
+    "group": "Display",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "show_dash",
+    "label": "Setup dashboard",
+    "group": "Display",
+    "kind": "bool",
+    "default": true
+  },
+  {
+    "key": "show_diag",
+    "label": "Diagnostics table",
+    "group": "Display",
+    "kind": "bool",
+    "default": false
+  },
+  {
+    "key": "max_zones_per_side",
+    "label": "Max zones per side",
+    "group": "Display",
+    "kind": "int",
+    "default": 3,
+    "min": 1,
+    "max": 8,
+    "step": 1
+  },
+  {
+    "key": "max_tr_per_side",
+    "label": "Max trendlines per side",
+    "group": "Display",
+    "kind": "int",
+    "default": 2,
+    "min": 1,
+    "max": 5,
+    "step": 1
+  },
+  {
+    "key": "max_setups_shown",
+    "label": "Max setups drawn",
+    "group": "Display",
+    "kind": "int",
+    "default": 3,
+    "min": 1,
+    "max": 8,
+    "step": 1
+  },
+  {
+    "key": "max_dist",
+    "label": "Max distance from price (ATR)",
+    "group": "Display",
+    "kind": "float",
+    "default": 15.0,
+    "min": 2.0,
+    "max": 100.0,
+    "step": 1.0
+  },
+  {
+    "key": "z_fill_tr",
+    "label": "Zone fill transparency (weakest)",
+    "group": "Colors and style",
+    "kind": "int",
+    "default": 86,
+    "min": 40,
+    "max": 98,
+    "step": 1
+  },
+  {
+    "key": "z_border_w",
+    "label": "Zone border width",
+    "group": "Colors and style",
+    "kind": "int",
+    "default": 1,
+    "min": 1,
+    "max": 4,
+    "step": 1
+  },
+  {
+    "key": "tr_width",
+    "label": "Trendline width",
+    "group": "Colors and style",
+    "kind": "int",
+    "default": 1,
+    "min": 1,
+    "max": 4,
+    "step": 1
+  },
+  {
+    "key": "tr_style",
+    "label": "Trendline style",
+    "group": "Colors and style",
+    "kind": "string",
+    "default": "Solid",
+    "choices": [
+      "Solid",
+      "Dashed",
+      "Dotted"
+    ]
+  },
+  {"key":"use_engulfing","label":"Engulfing (optional extension)","group":"Pin bar","kind":"bool","default":false}
+]

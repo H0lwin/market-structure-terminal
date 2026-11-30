@@ -13,5 +13,5 @@ export function setupRisk(s: Signal, price: number) {
   const effectiveStop = beActive ? s.entry : s.stopLoss;
   const remainingRisk = Math.max(0, dir * (price - effectiveStop) < 0 ? 0 : Math.abs(price - effectiveStop));
   const openR = initialRisk ? (dir * (price - s.entry)) / initialRisk : 0;
-  return { initialRisk, remainingRisk: beActive ? 0 : remainingRisk, reward: Math.abs(s.tp3 - s.entry), rr: riskReward(s.entry, s.stopLoss, s.tp2), breakEven: s.entry, openR };
+  return { initialRisk, remainingRisk: beActive ? 0 : remainingRisk, reward: Math.abs((s.tp3 ?? s.tp2) - s.entry), rr: riskReward(s.entry, s.stopLoss, s.tp2), breakEven: s.entry, openR };
 }

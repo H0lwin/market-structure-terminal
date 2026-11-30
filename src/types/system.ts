@@ -10,7 +10,7 @@ export interface ProviderStatus {
   error: string | null;
 }
 export interface ServiceHealth { name: string; status: HealthState; detail: string; latencyMs: number | null }
-export interface SystemLog { at: number; level: "error" | "warn" | "info"; source: string; message: string }
+export interface SystemLog { id?: string; at: number; level: "error" | "warn" | "info"; source: string; message: string }
 export interface EconomicEvent {
   id: string; name: string; currency: string; at: number;
   impact: "High" | "Medium" | "Low"; previous: string; forecast: string; actual: string | null;

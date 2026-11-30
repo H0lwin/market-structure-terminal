@@ -4,7 +4,8 @@ import { PageHeader, Panel, Seg } from "@/components/common";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SYMBOLS } from "@/mocks/market";
+import { SymbolSearch } from "@/components/market/SymbolSearch";
+import { Button } from "@/components/ui/button";
 import { TIMEFRAMES, type Timeframe } from "@/types/market";
 import { pageHead } from "@/lib/head";
 import type { ReactNode } from "react";
@@ -31,18 +32,41 @@ function Settings() {
           <Row label="Show volume"><Switch checked={s.showVolume} onCheckedChange={(v) => s.set({ showVolume: v })} /></Row>
         </Panel>
         <Panel title="Defaults">
-          <Row label="Default symbol"><Select value={s.defaultSymbol} onValueChange={(v) => s.set({ defaultSymbol: v })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue>{s.defaultSymbol}</SelectValue></SelectTrigger><SelectContent>{SYMBOLS.map((x) => <SelectItem key={x.symbol} value={x.symbol}>{x.symbol}</SelectItem>)}</SelectContent></Select></Row>
-          <Row label="Default timeframe"><Select value={s.defaultTimeframe} onValueChange={(v) => s.set({ defaultTimeframe: v as Timeframe })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue>{s.defaultTimeframe}</SelectValue></SelectTrigger><SelectContent>{TIMEFRAMES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></Row>
+          <Row label="Selected contract"><SymbolSearch onSelect={(v) => s.set({ symbol: v })} trigger={<Button size="sm" variant="outline">{s.symbol}</Button>} /></Row>
+          <Row label="Selected timeframe"><Select value={s.timeframe} onValueChange={(v) => s.set({ timeframe: v as Timeframe })}><SelectTrigger className="h-7 w-32 text-xs"><SelectValue>{s.timeframe}</SelectValue></SelectTrigger><SelectContent>{TIMEFRAMES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select></Row>
         </Panel>
-        <Panel title="Notifications">
-          {(["signals", "statusChanges", "events", "sound"] as const).map((k) => <Row key={k} label={{ signals: "New signals", statusChanges: "Status changes", events: "Economic events", sound: "Sound" }[k]}><Switch checked={s.notify[k]} onCheckedChange={(v) => s.set({ notify: { ...s.notify, [k]: v } })} /></Row>)}
+        <Panel title="Signal markets">
+          <Row label="Signal contracts">
+            <SymbolSearch exclude={s.signalPrefs.symbols} onSelect={(symbol) =>
+              s.set({ signalPrefs: { ...s.signalPrefs, symbols: [...s.signalPrefs.symbols, symbol] } })}
+              trigger={<Button size="sm" variant="outline">Add signal contract</Button>} />
+          </Row>
+          <div className="flex flex-wrap gap-2 py-2">
+            {s.signalPrefs.symbols.length === 0 && <span className="text-xs text-muted-foreground">All contracts</span>}
+            {s.signalPrefs.symbols.map((symbol) => (
+              <Button type="button" key={symbol} size="sm" variant="outline" aria-label={`Remove ${symbol} from signal contracts`}
+                onClick={() => s.set({ signalPrefs: { ...s.signalPrefs, symbols: s.signalPrefs.symbols.filter((item) => item !== symbol) } })}>
+                {symbol} ×
+              </Button>
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span className="w-full">Signal timeframes</span>
+            {TIMEFRAMES.map((tf) => {
+              const selected = s.signalPrefs.timeframes.includes(tf);
+              return <Button type="button" key={tf} size="sm" variant={selected ? "default" : "outline"} aria-pressed={selected}
+                aria-label={`Signal timeframe ${tf}`}
+                onClick={() => s.set({ signalPrefs: { ...s.signalPrefs, timeframes: selected
+                  ? s.signalPrefs.timeframes.filter((item) => item !== tf) : [...s.signalPrefs.timeframes, tf] } })}>{tf}</Button>;
+            })}
+            {s.signalPrefs.timeframes.length === 0 && <span className="text-muted-foreground">All timeframes</span>}
+          </div>
         </Panel>
         <Panel title="Signals & risk">
           <Row label="Min structure quality"><Input type="number" className="h-7 w-24 text-xs" value={s.signalPrefs.minQuality} onChange={(e) => s.set({ signalPrefs: { ...s.signalPrefs, minQuality: num(e.target.value, 0, 100, 50) } })} /></Row>
-          <Row label="Auto-expire (hours)"><Input type="number" className="h-7 w-24 text-xs" value={s.signalPrefs.autoExpireHours} onChange={(e) => s.set({ signalPrefs: { ...s.signalPrefs, autoExpireHours: num(e.target.value, 1, 720, 48) } })} /></Row>
           <Row label="Account size (hypothetical)"><Input type="number" className="h-7 w-24 text-xs" value={s.risk.accountSize} onChange={(e) => s.set({ risk: { ...s.risk, accountSize: num(e.target.value, 0, 1e9, 10000) } })} /></Row>
           <Row label="Risk per setup %"><Input type="number" step="0.1" className="h-7 w-24 text-xs" value={s.risk.riskPct} onChange={(e) => s.set({ risk: { ...s.risk, riskPct: num(e.target.value, 0.1, 10, 1) } })} /></Row>
-          <Row label="Min R:R"><Input type="number" step="0.5" className="h-7 w-24 text-xs" value={s.risk.minRR} onChange={(e) => s.set({ risk: { ...s.risk, minRR: num(e.target.value, 0.5, 20, 2) } })} /></Row>
+          <Row label="Backtest max entries per UTC day"><Input type="number" className="h-7 w-24 text-xs" value={s.risk.maxDaily} onChange={(e) => s.set({ risk: { ...s.risk, maxDaily: Math.round(num(e.target.value, 1, 100, 3)) } })} /></Row>
         </Panel>
       </div>
     </div>

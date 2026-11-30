@@ -117,7 +117,7 @@ export function Seg<T extends string>({ value, options, onChange, size = "sm" }:
   return (
     <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-border bg-background p-0.5 [scrollbar-width:none]">
       {opts.map((o) => (
-        <button key={o.value} onClick={() => onChange(o.value)}
+        <button type="button" key={o.value} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
           className={cn("shrink-0 whitespace-nowrap rounded-sm font-medium transition-colors", size === "sm" ? "h-6 px-2 text-xs" : "h-5 px-1.5 text-[11px]", value === o.value ? "bg-elevated text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>

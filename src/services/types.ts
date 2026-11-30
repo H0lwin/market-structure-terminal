@@ -1,35 +1,47 @@
 import type { Candle, ChartAnalysis, StructureSummary, Ticker, Timeframe } from "@/types/market";
+import type { IndicatorOptions, IndicatorSnapshot } from "@/types/indicator";
 import type { Signal } from "@/types/signals";
-import type { EconomicEvent, ProviderStatus, ServiceHealth, SystemLog, TradeResult } from "@/types/system";
+import type { ProviderStatus, ServiceHealth, SystemLog, TradeResult } from "@/types/system";
 
 export interface MarketDataService {
   getTickers(): Promise<Ticker[]>;
-  getCandles(symbol: string, tf: Timeframe, limit?: number): Promise<Candle[]>;
+  getCandles(symbol: string, tf: Timeframe, limit?: number, signal?: AbortSignal, before?: number): Promise<Candle[]>;
 }
 export interface AnalysisService {
-  getAnalysis(symbol: string, tf: Timeframe): Promise<ChartAnalysis>;
-  getStructureSummary(symbol: string, tf: Timeframe): Promise<StructureSummary>;
+  getSnapshot(symbol: string, tf: Timeframe, options: IndicatorOptions, signal?: AbortSignal): Promise<IndicatorSnapshot>;
 }
-export interface SignalService { getSignals(): Promise<Signal[]> }
-export interface StatisticsService { getTradeResults(): Promise<TradeResult[]> }
 export interface BacktestRequest {
   market: string; symbol: string; timeframe: Timeframe; strategy: string;
-  start: string; end: string; capital: number; riskPct: number; maxDaily: number; rrTarget: number;
+  start: string; end: string; capital: number; riskPct: number; maxDaily: number;
+  options: IndicatorOptions;
+}
+
+export interface AnalysisSnapshot {
+  analysis: ChartAnalysis;
+  summary: StructureSummary;
+  signals: Signal[];
+  trades: TradeResult[];
+  analyzedThrough: Partial<Record<Timeframe, number>>;
 }
 export interface BacktestService { run(req: BacktestRequest, onProgress: (p: number) => void): Promise<TradeResult[]> }
-export interface CalendarService { getEvents(): Promise<EconomicEvent[]> }
 export interface SystemService {
-  getProviders(): Promise<ProviderStatus[]>;
+  getProviders(refresh?: boolean): Promise<ProviderStatus[]>;
   getHealth(): Promise<ServiceHealth[]>;
   getLogs(): Promise<SystemLog[]>;
 }
-/** Future WebSocket market stream contract. */
 export interface MarketStream {
-  subscribe(symbol: string, tf: Timeframe, onCandle: (c: Candle) => void): () => void;
-  status(): "connected" | "disconnected";
+  subscribe(exchangeSymbol: string, tf: Timeframe, onCandle: (c: Candle) => void,
+    onStatus?: (status: StreamStatus) => void): () => void;
+  subscribeTickers(exchangeSymbols: string[], onTicker: (ticker: LiveTicker) => void,
+    onStatus?: (status: StreamStatus) => void): () => void;
 }
+export type LiveTicker = Pick<Ticker, "price" | "changePct" | "trend" | "rangePct"> & {
+  exchangeSymbol: string;
+  timestamp: number;
+};
+export type StreamStatus = "connecting" | "live" | "polling";
 export interface Services {
-  market: MarketDataService; analysis: AnalysisService; signals: SignalService;
-  statistics: StatisticsService; backtest: BacktestService; calendar: CalendarService;
+  market: MarketDataService; analysis: AnalysisService;
+  backtest: BacktestService;
   system: SystemService; stream: MarketStream;
 }

@@ -1,5 +1,35 @@
 # Market Structure Terminal
 
+## Run the Toobit USDT-M MVP locally
+
+Use Python 3.12 and Node.js 22.12+ or 24. From the project root, open two PowerShell terminals.
+
+**Backend**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+**Frontend**
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open [the terminal](http://localhost:8080). The default provider is the public Toobit USDT-M futures API. No API key is required. API endpoint documentation is available at [the local FastAPI docs](http://127.0.0.1:8000/docs).
+
+- Choose a contract and chart timeframe in the toolbar. Backtesting offers either chart-timeframe feeds or fixed 4h structure with 15m execution.
+- REST supplies candle history. The chart subscribes to public candle updates and refreshes from REST as a fallback. ASE replays closed candles using the contract’s tick size. Signals and statistics follow the selected contract and timeframe.
+- Backtests run the same engine on historical candles. The date range is inclusive in UTC and capped at 5,000 bars of the finest timeframe. R-multiples exclude fees and funding. Manual signal tracking and settings are saved in the current browser. Backtest run history is kept for the current page session.
+- The Overview chart can display ASE entry, stop loss, and target levels. The Chart Workspace displays raw candles.
+- In Chart Workspace, enable **ASE v4.1** for the indicator based on `ASE_v4_1_debugged.pine`. Its strategy inputs use the supplied file's defaults and limits. Dashboard, Diagnostics and Statistics show setup stages, data coverage, rejections and simulated outcomes. Web alerts apply while the indicator is open. The replay uses closed Toobit candles, whose history can differ from TradingView's feed.
+- For separate hosts, set `VITE_API_BASE_URL` for the frontend and `TERMINAL_ORIGINS` for the backend. Set `VITE_USE_MOCKS=true` to use the demo adapter explicitly.
+
+The original product brief follows.
+
 # Build a Professional Trading Terminal Dashboard
 
 Act as a senior frontend engineer, product designer, and fintech UI/UX architect.
@@ -923,16 +953,6 @@ At the end, provide:
 - Tauri integration readiness.
 
 **The goal is to build a real frontend foundation for a professional trading analysis application, not merely a visual prototype.**
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/d1ad864c-bcb8-447f-83fb-2255482e99c7).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
