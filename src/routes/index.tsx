@@ -30,6 +30,7 @@ function Overview() {
   const structure = useQuery({ ...q.indicator(symbol, timeframe, indicator.options), enabled: !IS_DEMO, refetchInterval: IS_DEMO ? false : 5_000 });
   const display = {
     ...indicator.display, setups: structureEnabled, history: false, showLevels: false, markers: false,
+    structureAreas: overlays.aseSupport || overlays.aseResistance,
     majorSupport: overlays.aseSupport, minorSupport: overlays.aseSupport,
     majorResistance: overlays.aseResistance, minorResistance: overlays.aseResistance,
     risingSupport: overlays.aseTrendlines, fallingSupport: overlays.aseTrendlines,

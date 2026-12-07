@@ -35,6 +35,7 @@ function ChartWorkspace() {
     fallingSupport: chartOverlays.aseTrendlines && (!enabled || indicator.display.fallingSupport),
     risingResistance: chartOverlays.aseTrendlines && (!enabled || indicator.display.risingResistance),
     fallingResistance: chartOverlays.aseTrendlines && (!enabled || indicator.display.fallingResistance),
+    structureAreas: enabled ? indicator.display.structureAreas : chartOverlays.aseSupport || chartOverlays.aseResistance,
     setups: enabled ? indicator.display.setups : showOverlays,
     markers: enabled && indicator.display.markers,
     showLevels: chartOverlays.levels && (!enabled || indicator.display.showLevels),

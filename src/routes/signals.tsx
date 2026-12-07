@@ -120,7 +120,8 @@ function SignalResults({ selection, expanded, onExpand }: {
       level: fmtPrice(selection.symbol, setup.level),
     }));
     const entries = data.filter((signal) => signal.createdAt > previous.entry && signal.createdAt <= through).map((signal) => ({
-      id: signal.id, time: signal.createdAt, side: signal.direction, title: "New ASE entry",
+      id: signal.id, time: signal.createdAt, side: signal.direction,
+      title: signal.strategy === "ASE Structure Pullback" ? "New ASE structure pullback entry" : "New ASE entry",
       level: fmtPrice(selection.symbol, signal.entry),
     }));
     for (const event of [...breakouts, ...entries].sort((a, b) => a.time - b.time)) {
@@ -137,7 +138,7 @@ function SignalResults({ selection, expanded, onExpand }: {
   }, [alertsEnabled, breakoutThrough, data, isError, selection.symbol, selection.timeframe, setups, through]);
   const rows = useMemo(() => (data ?? []).filter((s) =>
     tab === "All" || ((tab === "Active") === ACTIVE_STATUSES.includes(s.status))), [data, tab]);
-  const activeBreakouts = setups?.filter((setup) => setup.active && setup.source === "zone") ?? [];
+  const activeBreakouts = setups?.filter((setup) => setup.active && (setup.source === "zone" || setup.source === "structure break")) ?? [];
   const visibleSetups = setups?.filter((setup) => tab === "All" || (tab === "Active" ? setup.active : !setup.active));
   const sel = data?.find((s) => s.id === selId);
   return (
@@ -147,7 +148,7 @@ function SignalResults({ selection, expanded, onExpand }: {
         <div className="min-w-0 flex-1 text-xs text-muted-foreground">
           <p role="status">{isError ? "Signal feed unavailable" : through == null && !IS_DEMO ? "Loading signal feed…" :
             IS_DEMO ? "Demo data" : "Monitoring closed candles"}</p>
-          {activeBreakouts.length > 0 && <p className="mt-1 font-medium text-primary">{activeBreakouts.length} active support / resistance breakouts</p>}
+          {activeBreakouts.length > 0 && <p className="mt-1 font-medium text-primary">{activeBreakouts.length} active breakout setups</p>}
           {latestAlert && <p role="status" className="mt-1 text-bull">
             <strong>{latestAlert.title}</strong> · {latestAlert.text} · {fmtTime(latestAlert.time)}
           </p>}
@@ -173,7 +174,7 @@ function SignalResults({ selection, expanded, onExpand }: {
           { key: "tf", label: "TF", render: (r) => r.timeframe },
           { key: "e", label: "Entry", className: "text-right", render: (r) => <span className="num">{fmtPrice(r.symbol, r.entry)}</span> },
           { key: "rr", label: "R:R (TP2)", className: "text-right", render: (r) => <span className="num">{riskReward(r.entry, r.stopLoss, r.tp2).toFixed(2)}</span> },
-          { key: "q", label: "Quality", className: "text-right", render: (r) => <span className="num">{r.structureQuality}</span> },
+          { key: "q", label: "Evidence score", className: "text-right", render: (r) => <span className="num">{r.confidenceScore === undefined ? "?" : `${r.confidenceScore}%`}</span> },
           { key: "wr", label: "Replay WR", className: "text-right", render: (r) => <span className="num">{r.historicalWinRate === null ? "\u2014" : r.historicalWinRate + "%"} <span className="text-subtle">n={r.sampleSize}</span></span> },
           { key: "x", label: "Status", render: (r) => <StatusBadge status={r.status} /> },
           { key: "a", label: "Age", render: (r) => fmtAge(r.createdAt, IS_DEMO) },
@@ -182,7 +183,8 @@ function SignalResults({ selection, expanded, onExpand }: {
       {visibleSetups && <Panel title={tab === "Active" ? "Active breakout setups" : "Breakout setup history"} bodyClass="p-0">
         <div className="max-h-80 overflow-y-auto">
           <DataTable rows={visibleSetups} rowKey={(setup) => setup.setupId} cols={[
-            { key: "source", label: "Source", render: (setup) => setup.source === "zone" ? (setup.side === "long" ? "Resistance breakout" : "Support breakdown") : setup.source },
+            { key: "source", label: "Source", render: (setup) => setup.source === "zone" ? (setup.side === "long" ? "Resistance breakout" : "Support breakdown")
+              : setup.source === "structure break" ? (setup.evidence?.includes("CHoCH") ? "CHoCH pullback" : "BOS pullback") : setup.source },
             { key: "side", label: "Direction", render: (setup) => <DirectionBadge direction={setup.side} /> },
             { key: "state", label: "State", render: (setup) => ({
               DEPARTURE_WAIT: "Awaiting departure", RETEST_WAIT: "Awaiting pullback", PIN_WAIT: "Awaiting reversal pattern",
@@ -223,6 +225,10 @@ function SignalDetail({ s }: { s: Signal }) {
         </div>
         <div><div className="mb-1 text-[10px] font-semibold uppercase text-subtle">Quality</div>
           <KV k="Structure quality" v={`${s.structureQuality}/100 (not a probability)`} />
+          {s.confidenceScore !== undefined && <KV k="Evidence score" v={`${s.confidenceScore}% (rule-based)`} />}
+          {!!s.evidence?.length && <KV k="Evidence" v={s.evidence.join(", ")} />}
+          {s.breakoutVolumeRatio != null && <KV k="Breakout / average volume" v={`${s.breakoutVolumeRatio.toFixed(2)}?`} />}
+          {s.confirmationVolumeRatio != null && <KV k="Confirmation / average volume" v={`${s.confirmationVolumeRatio.toFixed(2)}?`} />}
           <KV k="Replay win rate" v={s.historicalWinRate === null ? "\u2014" : s.historicalWinRate + "% (n=" + s.sampleSize + ")"} />
           {s.outcomeR !== null && <KV k="Outcome" v={fmtR(s.outcomeR)} {...(s.outcomeR !== 0 ? { tone: s.outcomeR > 0 ? "bull" as const : "bear" as const } : {})} />}
           {s.invalidationReason && <KV k="Invalidation" v={s.invalidationReason} />}

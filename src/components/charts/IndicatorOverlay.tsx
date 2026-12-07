@@ -95,6 +95,30 @@ export function IndicatorOverlay({ chart, series, candles, layers }: {
       const alpha = (transparency: number) =>
         Math.round(255 * (1 - Math.max(0, Math.min(100, transparency)) / 100)).toString(16).padStart(2, "0");
 
+      if (display.structureAreas) {
+        const close = bars.at(-1)!.close;
+        const areas = (snapshot.analysis?.zones ?? []).filter((area) => area.kind !== "SR" && area.startTime <= last.time);
+        areas.sort((a, b) => {
+          const distance = (area: typeof a) => Math.max(area.from - close, close - area.to, 0);
+          return distance(a) - distance(b) || b.startTime - a.startTime;
+        });
+        const areaCounts = { gap: 0, consolidation: 0, structure: 0 };
+        const areaLimits = { gap: 3, consolidation: 2, structure: 3 };
+        for (const area of areas) {
+          const group = area.kind === "FVG" ? "gap" : area.kind === "Consolidation" ? "consolidation" : "structure";
+          if (areaCounts[group] >= areaLimits[group]) continue;
+          const x = xAt(Math.max(area.startTime, first.time)), top = yAt(area.to), bottom = yAt(area.from);
+          if (x === null || top === null || bottom === null || bottom < 0 || top > height) continue;
+          const color = area.direction === "bullish" ? SUPPORT : area.direction === "bearish" ? RESISTANCE : display.finishedColor;
+          ctx.fillStyle = color + "20";
+          ctx.fillRect(x, top, width - x, Math.max(1, bottom - top));
+          line(x, top, width, top, color + "90", [3, 3]);
+          line(x, bottom, width, bottom, color + "90", [3, 3]);
+          if (display.labels) mark(area.kind, x + 3, Math.max(11, top - 3), color);
+          areaCounts[group]++;
+        }
+      }
+
       const chosen: IndicatorSnapshot["zones"] = [];
       for (const side of ["support", "resistance"] as const) {
         let count = 0;
@@ -114,7 +138,7 @@ export function IndicatorOverlay({ chart, series, candles, layers }: {
           ctx.fillRect(Math.max(start, 0), top, Math.max(0, width - Math.max(start, 0)), Math.max(1, bottom - top));
           line(start, top, width, top, color + alpha(70 - 60 * z.score / 100), [], display.zoneBorderWidth + Number(z.major));
           line(start, bottom, width, bottom, color + alpha(70 - 60 * z.score / 100), [], display.zoneBorderWidth + Number(z.major));
-          if (display.labels) mark(`${z.major ? "Major" : "Minor"} ${side}${scored(z.score, z.state)}`, width - 160, top - 3, color);
+          if (display.labels) mark(`${z.major ? "Major" : "Minor"} ${side}${scored(z.score, z.state)}${z.evidence?.length ? " + " + z.evidence.join(" + ") : ""}`, width - 160, top - 3, color);
         }
       }
 
@@ -144,9 +168,9 @@ export function IndicatorOverlay({ chart, series, candles, layers }: {
       if (display.setups || display.showLevels) {
         const setups = snapshot.setups.filter((item) => item.id === focusedSetup ||
           (item.chartVisible && item.confirmed && display.showLevels) ||
-          (display.setups && (display.history || (item.active && (item.source === "zone"
+          (display.setups && (display.history || (item.active && (item.source === "structure break" || (item.source === "zone"
             ? (item.side === "long" ? display.majorResistance || display.minorResistance : display.majorSupport || display.minorSupport)
-            : display.risingSupport || display.fallingSupport || display.risingResistance || display.fallingResistance)))));
+            : display.risingSupport || display.fallingSupport || display.risingResistance || display.fallingResistance))))));
         if (focusedSetup !== null) setups.sort((a, b) => Number(b.id === focusedSetup) - Number(a.id === focusedSetup));
         for (const item of setups.slice(0, display.setupLimit)) {
           const color = item.active || item.confirmed ? (item.side === "long" ? SUPPORT : RESISTANCE) : display.finishedColor;
@@ -206,7 +230,7 @@ export function IndicatorOverlay({ chart, series, candles, layers }: {
           const edge = liveStatus ? segment(item.entryAt ?? item.time, last.time, item.entry ?? item.level,
             0, color, [], 1, true) : sourceEdge;
           const sourceLabel = item.source === "zone" ? (item.side === "long" ? "Resistance" : "Support")
-            : item.source === "channel" ? "Channel" : "Trendline";
+            : item.source === "channel" ? "Channel" : item.source === "structure break" ? "Structure break" : "Trendline";
           let labelY = Math.max(14, Math.min(height - 6, (edge?.y ?? y) - 3));
           while (placed.some((row) => Math.abs(row - labelY) < 16)) labelY -= 16;
           if (labelY < 14 || placed.length >= display.setupLimit) continue;

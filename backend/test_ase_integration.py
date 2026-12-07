@@ -1,12 +1,15 @@
+from copy import deepcopy
 from unittest import IsolatedAsyncioTestCase, TestCase
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from backend.ase_engine import Config, S_CONF, S_DEP, S_ENTRY, S_EXP, S_INV, S_PIN, S_RT, Zone
+from backend.analysis import signal_rows
+from backend.ase_engine import Config, Pivot, S_CONF, S_DEP, S_ENTRY, S_EXP, S_INV, S_PIN, S_RT, Zone
 from backend.main import app, get_market
 from backend.market import Candle, CandleSeries, Contract, SECONDS, Toobit
 from backend.pine_indicator import ChartReplay, indicator_snapshot
+from backend.structure_evidence import PriceArea, StructureEvidence
 
 
 CONTRACT = Contract("BTCUSDT", "BTC-SWAP", 0.1, 1)
@@ -31,6 +34,96 @@ def engine_with_level(**options):
 
 
 class LifecycleTests(TestCase):
+    def test_bos_waits_for_closed_pullback_and_emits_one_signal(self):
+        engine = engine_with_level(use_engulfing=True)
+        engine.zones.clear()
+        engine.pivH.append(Pivot(0, BASE * 1000, 100, 99.8, True, 2, 1, 0, 1, 1))
+        engine.pivL.append(Pivot(0, BASE * 1000, 96, 96.2, False, 2, 1, 0, 1, 1))
+        engine.structure.areas.append(PriceArea("FVG", 1, 99.8, 100.1, BASE * 1000))
+        engine.bkVH = [50.0] * 5
+        engine.vol_ok = True
+        stage(engine, engine.breakStep, -1, 99.5, 101.0, 99.2, 99.95)
+        self.assertFalse(engine.structure.breaks)
+        stage(engine, engine.breakStep, 0, 99.9, 101.4, 99.8, 101.2)
+        setup, = engine.setups
+        self.assertEqual(setup.srcType, 3)
+        self.assertEqual(setup.evidence, {"BOS", "FVG"})
+        stage(engine, engine.breakStep, 1, 101.2, 102.1, 100.9, 101.5)
+        self.assertEqual(len(engine.structure.breaks), 1)
+        stage(engine, engine.depStep, 1, 101.2, 102.1, 100.9, 101.5)
+        stage(engine, engine.rtStep, 2, 100.6, 100.7, 100.1, 100.2)
+        stage(engine, engine.pinStep, 2, 100.6, 100.7, 100.1, 100.2)
+        stage(engine, engine.rtStep, 3, 100.1, 101.0, 100.0, 100.9)
+        stage(engine, engine.pinStep, 3, 100.1, 101.0, 100.0, 100.9)
+        self.assertEqual(setup.state, S_CONF)
+        self.assertFalse(engine.signals)
+        duplicate = deepcopy(setup)
+        duplicate.id = 2
+        duplicate.evidence = {"Trendline"}
+        engine.setups.append(duplicate)
+        stage(engine, engine.confStep, 4, 101.0, 102.1, 100.95, 102.0)
+        signal, = engine.signals
+        self.assertEqual(signal["src"], "structure break")
+        self.assertEqual(signal["pattern"], "ENGULFING")
+        self.assertGreater(signal["breakout_volume"], 1)
+        self.assertGreater(signal["confidence"], 0)
+        self.assertEqual(duplicate.state, S_EXP)
+        public, = signal_rows(engine, CONTRACT, "1m")
+        self.assertEqual(public["strategy"], "ASE Structure Pullback")
+        self.assertEqual(public["evidence"], ["BOS", "FVG"])
+        self.assertEqual(public["confidenceScore"], signal["confidence"])
+        late = deepcopy(setup)
+        late.id, late.state = 3, S_CONF
+        engine.setups.append(late)
+        stage(engine, engine.confStep, 5, 102, 102.5, 101.9, 102.4)
+        self.assertEqual(len(engine.signals), 1)
+        self.assertEqual(late.state, S_EXP)
+        stage(engine, engine.breakStep, 6, 96.5, 97.0, 94.8, 95.0)
+        self.assertEqual([area.kind for area in engine.structure.breaks], ["BOS", "CHoCH"])
+
+    def test_bos_zone_close_invalidates_pending_pullback(self):
+        engine = engine_with_level()
+        engine.zones.clear()
+        engine.pivH.append(Pivot(0, BASE * 1000, 100, 99.8, True, 2, 1, 0, 1, 1))
+        engine.pivL.append(Pivot(0, BASE * 1000, 96, 96.2, False, 2, 1, 0, 1, 1))
+        stage(engine, engine.breakStep, 0, 99.9, 101.4, 99.8, 101.2)
+        setup, = engine.setups
+        stage(engine, engine.breakStep, 1, 100, 100.1, 99.6, 99.7)
+        self.assertEqual(setup.state, S_INV)
+        self.assertFalse(engine.structure.active_breaks)
+        self.assertFalse(engine.signals)
+
+    def test_newly_known_swing_on_already_broken_side_requires_fresh_crossing(self):
+        structure = StructureEvidence()
+        low = Pivot(0, 0, 90, 91, False, 2, 1, 0, 1, 1)
+        high = Pivot(1, 1, 100, 99.8, True, 2, 1, 0, 1, 1)
+        self.assertIsNotNone(structure.detect_break([high], [low], 105, 2, 1, 0.1, 0.1))
+        inner = Pivot(2, 2, 103, 102.8, True, 2, 1, 0, 1, 1)
+        self.assertIsNone(structure.detect_break([high, inner], [low], 104, 3, 1, 0.1, 0.1))
+        self.assertIsNone(structure.detect_break([high, inner], [low], 102, 4, 1, 0.1, 0.1))
+        self.assertIsNotNone(structure.detect_break([high, inner], [low], 104, 5, 1, 0.1, 0.1))
+
+    def test_gap_shrinks_on_partial_fill_and_consolidation_evidences_edges(self):
+        structure = StructureEvidence()
+        lows = [100, 100, 100, 100, 100, 100]
+        highs = [101] * 6
+        closes = [100.5] * 6
+        opens = closes.copy()
+        times = list(range(6))
+        structure.update_areas(highs, lows, closes, opens, times, 1, 0.01)
+        self.assertEqual(structure.around(100, 100.1, 1, 0), {"Consolidation"})
+        for high, low, open_, close in ((103, 100.8, 100.9, 102.8), (104, 102.5, 102.8, 103.5),
+                                       (103.5, 102, 103, 103), (102, 101, 102, 101.5)):
+            highs.append(high)
+            lows.append(low)
+            opens.append(open_)
+            closes.append(close)
+            times.append(len(times))
+            structure.update_areas(highs, lows, closes, opens, times, 1, 0.01)
+            if low == 102:
+                self.assertIn(PriceArea("FVG", 1, 101, 102, 7), structure.areas)
+        self.assertNotIn("FVG", structure.around(101.1, 101.9, 1, 0))
+
     def test_breakout_pullback_engulfing_and_later_confirmation(self):
         engine = engine_with_level(use_engulfing=True)
         inactive = Zone(2, 98, 97, True, 0, BASE * 1000, BASE * 1000, 0, [0, 1, 2], touches=3, life=3)

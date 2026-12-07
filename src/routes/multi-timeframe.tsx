@@ -47,7 +47,9 @@ function MTF() {
         <DialogContent>{sel && selD && <>
           <DialogHeader><DialogTitle>{symbol} · {sel}</DialogTitle></DialogHeader>
           <KV k="Top zone quality" v={selD.quality ?? "\u2014"} />
-          <KV k="Last breakout" v={fmtPrice(symbol, (selD.lastBreakout ?? selD.lastBos)?.price ?? null)} />
+          <KV k="Last breakout" v={fmtPrice(symbol, selD.lastBreakout?.price ?? null)} />
+          <KV k="Last BOS" v={fmtPrice(symbol, selD.lastBos?.price ?? null)} />
+          <KV k="Last CHoCH" v={fmtPrice(symbol, selD.lastChoch?.price ?? null)} />
           <button className="mt-2 text-xs text-primary underline" onClick={() => { set({ timeframe: sel }); setSel(null); }}>Set as active timeframe</button>
         </>}</DialogContent>
       </Dialog>

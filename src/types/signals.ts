@@ -26,6 +26,10 @@ export interface Signal {
   tp3: number | null;
   /** Structural setup quality, 0-100. NOT a probability. */
   structureQuality: number;
+  confidenceScore?: number;
+  evidence?: string[];
+  breakoutVolumeRatio?: number | null;
+  confirmationVolumeRatio?: number | null;
   /** Historical win rate of this strategy on this market, from a defined demo dataset. */
   historicalWinRate: number | null;
   sampleSize: number;

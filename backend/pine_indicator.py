@@ -145,7 +145,7 @@ def indicator_snapshot(closed, chart_tf, cfg, contract):
         distance = max(z.bottom - chart.close, chart.close - z.top, 0)
         zones.append({"id": z.id, "start": max(z.knownT, z.bornConfT) // 1000, "pivotStart": z.bornT // 1000,
                       "low": z.bottom, "high": z.top, "side": "resistance" if z.isRes else "support",
-                      "major": z.majorN > 0, "score": score, "touches": z.touches,
+                      "major": z.majorN > 0, "score": score, "touches": z.touches, "evidence": sorted(engine.zoneEvidence(z)),
                       "state": "Breakout pending" if z.bt.cnt else "Flipped" if z.flipN else "Active",
                       "distanceAtr": distance / atr if atr > 0 else None})
     trends = []
@@ -187,7 +187,7 @@ def indicator_snapshot(closed, chart_tf, cfg, contract):
                            "chartVisible": s.id in chart_setup_ids, "pattern": s.pattern,
                            "lifecycle": "COMPLETED" if signal and signal["closedAt"] else STATE_NAMES[s.state], "side": "long" if s.dir == 1 else "short",
                            "state": STATE_NAMES[s.state], "active": s.state <= S_CONF,
-                           "source": ["zone", "trendline", "channel"][s.srcType],
+                           "source": ["zone", "trendline", "channel", "structure break"][s.srcType],
                            "time": s.brkTC // 1000, "end": s.endT // 1000 or None,
                            "level": s.lvBase, "slope": s.slopeT * 1000, "width": s.nearD, "penetration": s.penD,
                            "structure": {"id": s.srcId, "start": (s.source_start or s.brkTO) // 1000,
@@ -195,7 +195,7 @@ def indicator_snapshot(closed, chart_tf, cfg, contract):
                            "entry": s.entry, "stop": s.sl, "tp1": s.tp1, "tp2": s.tp2,
                            "rr1": s.rr1, "rr2": s.rr2, "risk": s.risk, "beyondStructure": s.tpBeyond,
                            "structureQuality": s.structQ, "breakoutQuality": s.brkQ, "retestQuality": s.rtQ,
-                           "pinQuality": s.pinQ, "confirmQuality": s.confQ, "remainingBars": stage_left,
+                           "pinQuality": s.pinQ, "confirmQuality": s.confQ, "remainingBars": stage_left, "evidence": sorted(s.evidence),
                            "retestDepth": s.rtDepth, "retestEpisode": s.rtEp, "pinTrigger": s.pinTrig,
                            "spaceAtr": s.spaceAtr, "rejection": rej_text(s.rej) if s.rej else None,
                            "confirmed": s.state == S_ENTRY,

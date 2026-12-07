@@ -28,6 +28,10 @@ def tracked_trades(engine):
                   key=lambda trade: (trade.entryT, trade.sid))
 
 
+def strategy_for(row):
+    return "ASE Structure Pullback" if row["src"] == "structure break" else STRATEGY
+
+
 def trade_rows(engine, contract, tf, first=0, max_daily=None):
     entries = {row["setup_id"]: row for row in engine.signals}
     trades, days = [], Counter()
@@ -42,7 +46,7 @@ def trade_rows(engine, contract, tf, first=0, max_daily=None):
         if trade.resR is None:
             continue
         trades.append({"id": signal_id(contract, tf, entries[trade.sid]), "symbol": contract.symbol,
-                       "strategy": STRATEGY, "timeframe": tf, "market": "USDT-M",
+                       "strategy": strategy_for(entries[trade.sid]), "timeframe": tf, "market": "USDT-M",
                        "direction": "long" if trade.dir == 1 else "short",
                        "openedAt": opened, "closedAt": trade.exitT // 1000, "r": trade.resR})
     return sorted(trades, key=lambda row: (row["closedAt"], row["openedAt"]))
@@ -50,6 +54,8 @@ def trade_rows(engine, contract, tf, first=0, max_daily=None):
 
 def signal_rows(engine, contract, tf):
     trades = {trade.sid: trade for trade in tracked_trades(engine)}
+    cohorts = Counter(trade.srcType == 3 for trade in engine.completed_trades)
+    wins = Counter(trade.srcType == 3 for trade in engine.completed_trades if trade.resR > 0)
     histories = {}
     tp1_times = {}
     for event in engine.events:
@@ -75,16 +81,19 @@ def signal_rows(engine, contract, tf):
         if trade.exitT:
             note = "TP1 reached before remaining position stopped" if trade.outcome == 2 else None
             history.append({"status": status, "at": trade.exitT // 1000, "note": note})
-        samples = engine.stN[0]
+        structure_pullback = trade.srcType == 3
+        samples = cohorts[structure_pullback]
         signals.append({
             "id": signal_id(contract, tf, row), "setupId": setup_public_id(contract, tf, engine.finished_setups[trade.sid]),
             "closedAt": trade.exitT // 1000 or None, "pattern": row["pattern"],
             "symbol": contract.symbol, "direction": row["side"].lower(),
-            "strategy": STRATEGY, "timeframe": tf, "entry": row["entry"],
+            "strategy": strategy_for(row), "timeframe": tf, "entry": row["entry"],
             "entryZone": [row["entry"], row["entry"]], "stopLoss": row["sl"],
             "tp1": row["tp1"], "tp2": row["tp2"], "tp3": None,
             "structureQuality": round(row["structure_q"], 1),
-            "historicalWinRate": round(100 * engine.stW[0] / samples, 1) if samples else None,
+            "confidenceScore": row["confidence"], "evidence": row["evidence"],
+            "breakoutVolumeRatio": row["breakout_volume"], "confirmationVolumeRatio": row["confirmation_volume"],
+            "historicalWinRate": round(100 * wins[structure_pullback] / samples, 1) if samples else None,
             "sampleSize": samples, "createdAt": entry_at, "expiresAt": None,
             "status": status, "history": history, "notes": "", "invalidationReason": "",
             "tpHit": [trade.state == 1 or trade.outcome in (2, 3), trade.outcome == 3, False],
@@ -114,6 +123,10 @@ def snapshot(engine, contract, tf, bars):
     zones = [{"id": f"sr-{z.id}", "kind": "SR", "direction": "bearish" if z.isRes else "bullish",
               "from": z.bottom, "to": z.top, "startTime": z.knownT // 1000 - swing_offset}
              for z in active_zones]
+    for area in [*engine.structure.areas, *engine.structure.active_breaks]:
+        zones.append({"id": f"{area.kind}-{area.direction}-{area.start}", "kind": area.kind,
+                      "direction": "bullish" if area.direction > 0 else "bearish" if area.direction < 0 else "neutral",
+                      "from": area.low, "to": area.high, "startTime": area.start // 1000})
     trendlines = [{"id": f"trend-{t.id}", "direction": "bullish" if t.dir == 1 else "bearish",
                    "startTime": t.t1 // 1000 - swing_offset, "startPrice": t.price1,
                    "endTime": t.t2 // 1000 - swing_offset, "endPrice": t.price2}
@@ -138,15 +151,26 @@ def snapshot(engine, contract, tf, bars):
                           "price": zone.top if zone.isRes else zone.bottom,
                           "time": zone.knownT // 1000 - swing_offset, "timeframe": structure_tf,
                           "status": "Resting", "strength": round(engine.zoneScore(zone))})
+    breaks = [{"id": f"structure-{area.direction}-{area.start}", "type": area.kind,
+               "direction": "bullish" if area.direction == 1 else "bearish",
+               "price": area.high if area.direction == 1 else area.low,
+               "time": area.start // 1000 - engine.tfs["B"], "detectedAt": area.start // 1000,
+               "confirmedAt": area.start // 1000, "timeframe": break_tf, "status": "Confirmed", "scope": "ASE"}
+              for area in engine.structure.breaks]
+    last_bos = next((event for event in reversed(breaks) if event["type"] == "BOS"), None)
+    last_choch = next((event for event in reversed(breaks) if event["type"] == "CHoCH"), None)
+    high = engine.structure.protected.get(1)
+    low = engine.structure.protected.get(-1)
     major = trend_bias([p for p in highs if p.major], [p for p in lows if p.major])
     minor = trend_bias(highs, lows)
     signals = signal_rows(engine, contract, tf)
     return {
-        "analysis": {"swings": swings, "events": events[-200:], "zones": zones, "trendlines": trendlines,
+        "analysis": {"swings": swings, "events": sorted(events + breaks, key=lambda event: event["detectedAt"])[-200:], "zones": zones, "trendlines": trendlines,
                      "liquidity": sorted(liquidity, key=lambda row: row["time"])[-200:]},
         "summary": {"majorTrend": major, "minorTrend": minor, "phase": None,
-                    "lastBos": None, "lastChoch": None, "lastBreakout": events[-1] if events else None,
-                    "protectedHigh": None, "protectedLow": None, "bias": minor,
+                    "lastBos": last_bos, "lastChoch": last_choch, "lastBreakout": events[-1] if events else None,
+                    "protectedHigh": high.price if high else None, "protectedLow": low.price if low else None,
+                    "bias": "bullish" if engine.structure.bias == 1 else "bearish" if engine.structure.bias == -1 else minor,
                     "quality": round(max(map(engine.zoneScore, active_zones)), 1) if active_zones else None},
         "signals": signals, "trades": trade_rows(engine, contract, tf),
         "analyzedThrough": {t: bars[sec][-1].time + sec for t, sec in SECONDS.items() if sec in bars},

@@ -15,7 +15,8 @@ const LAYERS = [
   ["minorSupport", "Minor support"], ["minorResistance", "Minor resistance"],
   ["risingSupport", "Rising support line"], ["fallingSupport", "Falling support line"],
   ["risingResistance", "Rising resistance line"], ["fallingResistance", "Falling resistance line"],
-  ["channels", "Channels"], ["setups", "Setup ranges and targets"], ["history", "Historical setups"],
+  ["channels", "Channels"], ["structureAreas", "FVG, consolidation, BOS and CHoCH"],
+  ["setups", "Setup ranges and targets"], ["history", "Historical setups"],
   ["markers", "Stage markers"], ["labels", "Labels"], ["showScore", "Numeric scores"],
   ["showState", "Lifecycle state"], ["showLevels", "Entry / SL / TP"], ["hindsight", "Hindsight anchors"],
 ] as const;
@@ -205,6 +206,7 @@ function SetupDetails({ setup: s, symbol }: { setup: IndicatorSetup; symbol: str
   return <div className="rounded border border-border px-2">
     <KV k="Status" v={s.lifecycle.replaceAll("_", " ")} />
     <KV k="Direction / source" v={s.side.toUpperCase() + " / " + s.source} />
+    {!!s.evidence?.length && <KV k="Evidence" v={s.evidence.join(", ")} />}
     <KV k="Breakout time" v={when(s.time)} /><KV k="Departure time" v={when(s.departureAt)} />
     <KV k="Retest time" v={when(s.retestAt)} /><KV k="Pin bar time" v={when(s.pinAt)} />
     <KV k="Confirmation time" v={when(s.entryAt)} /><KV k="Pin trigger" v={price(s.pinTrigger)} />

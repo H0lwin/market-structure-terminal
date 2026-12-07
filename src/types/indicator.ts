@@ -20,7 +20,7 @@ export const DEFAULT_INDICATOR: IndicatorOptions = {};
 export const DEFAULT_INDICATOR_DISPLAY = {
   majorSupport: true, majorResistance: true, minorSupport: true, minorResistance: true,
   risingSupport: true, fallingSupport: false, risingResistance: false, fallingResistance: true,
-  channels: true, setups: true, history: false, markers: true, labels: true,
+  channels: true, structureAreas: true, setups: true, history: false, markers: true, labels: true,
   showScore: true, showState: true, showLevels: true, hindsight: false,
   supportColor: "#1FA895", resistanceColor: "#C2294A", supportTrendColor: "#2D9CDB",
   resistanceTrendColor: "#E08A2E", finishedColor: "#8A8F98",
@@ -38,7 +38,7 @@ export interface IndicatorSetup {
   entry: number | null; stop: number | null; tp1: number | null; tp2: number | null;
   rr1: number | null; rr2: number | null; risk: number | null; beyondStructure: boolean;
   structureQuality: number; breakoutQuality: number; retestQuality: number; pinQuality: number;
-  confirmQuality: number; remainingBars: number | null; retestDepth: number; retestEpisode: number;
+  confirmQuality: number; evidence?: string[]; remainingBars: number | null; retestDepth: number; retestEpisode: number;
   pinTrigger: number | null; spaceAtr: number | null; rejection: string | null;
   departureAt: number | null; retestAt: number | null; pinAt: number | null; entryAt: number | null;
 }
@@ -50,7 +50,7 @@ export interface IndicatorSnapshot extends AnalysisSnapshot {
   stats: { bucket: string; N: number; win_pct: number | null; avg_R: number | null; profit_factor: number | null; sum_R: number }[];
   stages: { name: string; timeframe: string; bars: number; first: number | null; through: number | null }[];
   zones: { id: number; start: number; pivotStart: number; low: number; high: number; side: "support" | "resistance";
-    major: boolean; score: number; touches: number; state: string; distanceAtr: number | null }[];
+    major: boolean; score: number; touches: number; evidence?: string[]; state: string; distanceAtr: number | null }[];
   trends: { id: number; start: number; pivotStart: number; price: number; pivotPrice: number; pivotEnd: number;
     slope: number; channel: number | null; side: "support" | "resistance"; score: number; strong: boolean; state: string; distanceAtr: number | null }[];
   setups: IndicatorSetup[];

@@ -56,7 +56,7 @@ export interface StructureEvent {
 
 export interface Zone {
   id: string;
-  kind: "FVG" | "OB" | "Liquidity" | "SR";
+  kind: "FVG" | "OB" | "Liquidity" | "SR" | "Consolidation" | "BOS" | "CHoCH";
   direction: Bias;
   from: number;
   to: number;

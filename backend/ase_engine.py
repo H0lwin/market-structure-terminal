@@ -31,6 +31,11 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+if __package__:
+    from .structure_evidence import StructureEvidence
+else:
+    from structure_evidence import StructureEvidence
+
 log = logging.getLogger("ase")
 
 # ═══════════════════════════ CONSTANTS ═══════════════════════════
@@ -427,6 +432,8 @@ class Setup:
     brkWeak: bool = False
     confl: float = 0.0
     shared: int = 0
+    evidence: set[str] = field(default_factory=set)
+    confirmation_volume: Optional[float] = None
     maxFav: float = 0.0
     depN: int = 0
     depTO: int = 0
@@ -512,7 +519,7 @@ REJ_TEXT = {
     17: "Retest ignored: price has not left the retest region", 18: "Retest quality below minimum",
     19: "Risk gate: stop too wide", 20: "Risk gate: stop too tight",
     21: "Risk gate: confirmation candle too large", 22: "Filter: HTF trend against the trade",
-    23: "Filter: outside session", 24: "Filter: ATR regime", 25: "Filter: cooldown on this level",
+    23: "Filter: outside session", 24: "Filter: ATR regime", 25: "Filter: cooldown on this level", 26: "Existing signal for this position",
 }
 
 
@@ -556,6 +563,9 @@ class ASE:
         self.setups: List[Setup] = []
         self.finished_setups: Dict[int, Setup] = {}
         self.previous_pattern_bar = None
+        self.structure = StructureEvidence()
+        self.confirmation_volumes: List[float] = []
+        self.last_entry_bar = -1
         self.trades: List[Trade] = []
         self.completed_trades: List[Trade] = []
         self.dbg = [0] * 32
@@ -572,11 +582,11 @@ class ASE:
         self.rjSC = [0] * 256
         self.cdKeys: List[str] = []
         self.cdUntil: List[int] = []
-        self.stN = [0] * 9
-        self.stW = [0] * 9
-        self.stS = [0.0] * 9
-        self.stGW = [0.0] * 9
-        self.stGL = [0.0] * 9
+        self.stN = [0] * 10
+        self.stW = [0] * 10
+        self.stS = [0.0] * 10
+        self.stGW = [0.0] * 10
+        self.stGL = [0.0] * 10
         self.vol_ok = False
         # current candle
         self.cdO = self.cdH = self.cdL = self.cdC = self.cdV = 0.0
@@ -775,12 +785,15 @@ class ASE:
         sc = max(0.0, min(100.0, 100.0 * raw - pen))
         return cT, cR, cJ, cS, cV, cRec, pen, sc, wk
 
+    def zoneEvidence(self, z: Zone):
+        return self.structure.around(z.bottom, z.top, -1 if z.isRes else 1, 0.25 * (self.sAtr or 0))
+
     def zoneScore(self, z: Zone) -> float:
         if z.scoreIdx != self.sIdx or z.scoreVer != z.ver:
             z.scoreC = self.zoneComps(z)[7]
             z.scoreIdx = self.sIdx
             z.scoreVer = z.ver
-        return z.scoreC
+        return min(100.0, z.scoreC + 8 * len(self.zoneEvidence(z)))
 
     def zoneEnough(self, z: Zone) -> bool:
         return z.touches >= (self.cfg.flip_min_t if z.flipN > 0 else self.cfg.z_min_touches)
@@ -1108,11 +1121,15 @@ class ASE:
         return f"{rej_text(bestC)} ({bestN})" if bestN > 0 else "-"
 
     # open setup: 1 created, 2 merged into an existing ACTIVE setup (confluence bonus), 0 refused
-    def openSetup(self, srcType, srcId, bdir, lvBase, slopeT, w, structQ, bQ, bVol, weak) -> int:
+    def openSetup(self, srcType, srcId, bdir, lvBase, slopeT, w, structQ, bQ, bVol, weak, area=None, evidence=()) -> int:
         c = self.cfg
         res = 1
         for s in self.setups:
             if s.state < S_ENTRY and s.dir == bdir and abs(self.lvAt(s, self.cdT1) - lvBase) <= DEDUP_ATR * self.cdA:
+                additions = set(evidence) | {("Horizontal level", "Trendline", "Channel", area.kind if area else "BOS")[srcType]}
+                if additions <= s.evidence:
+                    return 2
+                s.evidence.update(additions)
                 s.shared += 1
                 if s.confl < c.conf_max:
                     add = min(c.conf_bonus, c.conf_max - s.confl)
@@ -1120,6 +1137,7 @@ class ASE:
                     s.structQ = min(100.0, s.structQ + add)
                 res = 2
                 self.bump(12)
+                break
         if res == 1 and len(self.setups) >= SCAP:
             ev = -1
             for i, s in enumerate(self.setups):
@@ -1134,7 +1152,7 @@ class ASE:
         if res == 1:
             a = self.cdA
             nearD = c.rt_near * a
-            penD = min(c.rt_pen * a, max(w, 0.3 * a)) if srcType == 0 else c.rt_pen * a
+            penD = min(c.rt_pen * a, max(w, 0.3 * a)) if srcType in (0, 3) else c.rt_pen * a
             invD = max(c.hard_inv_e * a, penD + 0.05 * a)
             self.seq += 1
             sid = self.seq
@@ -1142,12 +1160,16 @@ class ASE:
             ns = Setup(id=sid, key=k, srcType=srcType, srcId=srcId, dir=bdir, lvBase=lvBase, tm0=self.cdT1,
                        slopeT=slopeT, atrB=a, nearD=nearD, penD=penD, invD=invD,
                        state=S_DEP if c.use_dep else S_RT, brkTO=self.cdT0, brkTC=self.cdT1,
-                       structQ=structQ, brkQ=bQ, brkVol=bVol, brkWeak=weak)
+                       structQ=structQ, brkQ=bQ, brkVol=bVol, brkWeak=weak,
+                       evidence=set(evidence) | {("Horizontal level", "Trendline", "Channel", area.kind if area else "BOS")[srcType]})
             if srcType == 0:
                 zone = self.findZone(srcId)
                 if zone is not None:
                     ns.source_start = max(zone.knownT, zone.bornConfT)
                     ns.source_low, ns.source_high = zone.bottom, zone.top
+            elif area is not None:
+                ns.source_start = area.start
+                ns.source_low, ns.source_high = area.low, area.high
             else:
                 trend = self.findTrend(srcId)
                 if trend is not None:
@@ -1290,6 +1312,10 @@ class ASE:
             s.pinTrig = None
 
     def hardDead(self, s: Setup, sgnT: float, cdS: float) -> bool:
+        if s.srcType == 3 and s.source_low is not None and s.source_high is not None:
+            far_edge = s.source_low if s.dir == 1 else s.source_high
+            if s.dir * (self.cdC - far_edge) < 0:
+                return True
         return sgnT < -s.invD if self.cfg.hard_inv_mode == "Wick" else cdS < -s.invD
 
     def ageExpired(self, s: Setup) -> bool:
@@ -1752,7 +1778,7 @@ class ASE:
         t.state, t.resR, t.outcome, t.exitT = 2, r, oc, self.cdT1
         self.completed_trades.append(t)
         self.statAddAt(0, r)
-        self.statAddAt(1 + t.srcType, r)
+        self.statAddAt(9 if t.srcType == 3 else 1 + t.srcType, r)
         self.statAddAt(4 if t.dir == 1 else 5, r)
         self.statAddAt(6 + t.bucket, r)
         if oc == 1 and self.cfg.ctx_cool_on:
@@ -1804,6 +1830,7 @@ class ASE:
         self.bA.append(self.cdA)
         self.bV.append(nz(self.cdV))
         self.bT.append(self.cdT1)
+        self.structure.update_areas(self.bH, self.bL, self.bC, self.bO, self.bT, self.cdA, c.mintick)
         pl_ = c.piv_len
         ph = self.pivHi(pl_)
         pl = self.pivLo(pl_)
@@ -1950,7 +1977,8 @@ class ASE:
                 sZ = self.zoneScore(z)
                 if self.zoneEnough(z) and sZ >= c.z_min_score_e:
                     mk = self.openSetup(0, z.id, 1 if r else -1, z.top if r else z.bottom, 0.0, z.top - z.bottom,
-                                        sZ, z.bt.q, z.bt.vol, weakZ)
+                                        sZ, z.bt.q, z.bt.vol, weakZ, evidence=self.zoneEvidence(z) |
+                                        self.structure.around(z.bottom, z.top, 1 if r else -1, 0.25 * self.cdA))
                     if mk == 1:
                         z.life = 1
                         if weakZ:
@@ -2016,6 +2044,23 @@ class ASE:
                     self.resetBrk(t.cbt)
                 elif vdC == 2 or vdC == 3:
                     self.resetBrk(t.cbt)
+        broken = self.structure.detect_break(self.pivH, self.pivL, self.cdC, self.cdT1,
+                                             self.cdA, c.mintick, c.brk_atr)
+        for setup in self.setups:
+            if setup.srcType == 3 and setup.state < S_ENTRY:
+                far_edge = setup.source_low if setup.dir == 1 else setup.source_high
+                if far_edge is not None and setup.dir * (self.cdC - far_edge) < 0:
+                    self.endSetup(setup, S_INV, 11)
+        if broken:
+            area, swing = broken
+            level = area.high if area.direction == 1 else area.low
+            quality, volume = self.brkCandleQ(area.direction, abs(self.cdC - level) / self.cdA)
+            evidence = self.structure.around(area.low, area.high, area.direction, 0.25 * self.cdA)
+            score = min(100.0, 45 + 10 * int(swing.major) + 10 * min(swing.prom, 3) + 8 * len(evidence))
+            weak = quality < c.brk_min_q_e or (c.use_brk_vol and volume is not None and volume < c.brk_vol_mult)
+            if not weak or weakAcc:
+                self.openSetup(3, swing.tm, area.direction, level, 0.0, area.high - area.low,
+                               score, quality, volume, weak, area, evidence)
         self.bkVH.append(nz(self.cdV))
         if len(self.bkVH) > 20:
             self.bkVH.pop(0)
@@ -2112,6 +2157,10 @@ class ASE:
                 continue
             d = s.dir
             lvS = self.lvAt(s, self.cdT1)
+            if s.srcType == 3 and self.hardDead(s, d * ((self.cdL if d == 1 else self.cdH) - lvS),
+                                                d * (self.cdC - lvS)):
+                self.endSetup(s, S_INV, 11)
+                continue
             s.pinN += 1
             st0, code0, q = self.pinEval(d, lvS, s.atrB)
             pattern = "PINBAR"
@@ -2161,9 +2210,23 @@ class ASE:
             self.pnL.pop(0)
 
     # STAGE 5 - CONFIRMATION / ENTRY
+    def confidence(self, s: Setup):
+        # A rules-based evidence score. Missing volume carries no adjustment.
+        volume = [ratio for ratio in (s.brkVol, s.confirmation_volume) if ratio is not None]
+        volume_adjustment = 0.0 if not volume else max(-8.0, min(8.0, 16 * (sum(volume) / len(volume) - 1)))
+        score = 0.25 * s.structQ + 0.15 * s.brkQ + 0.2 * s.rtQ + 0.2 * s.pinQ + 0.2 * s.confQ
+        score += 4 * len(s.evidence & {"FVG", "Consolidation", "BOS", "CHoCH"}) + volume_adjustment
+        return round(max(0.0, min(100.0, score)), 1)
+
     def confStep(self):
         c = self.cfg
-        for s in self.setups:
+        baseline = self.confirmation_volumes
+        volume_average = sum(baseline) / len(baseline) if len(baseline) >= 5 else 0
+        volume_ratio = self.cdV / volume_average if volume_average > 0 and nz(self.cdV) > 0 else None
+        if nz(self.cdV) > 0:
+            baseline.append(self.cdV)
+            del baseline[:-20]
+        for s in sorted(self.setups, key=self.confidence, reverse=True):
             if s.state != S_CONF or self.cdT0 < s.pinTC:
                 continue
             d = s.dir
@@ -2201,7 +2264,17 @@ class ASE:
                     gate = self.ctxGate(s)       # mtfOk / stdChart are the caller's responsibility in Python
                     if gate != 0:
                         self.setRej(s, gate)
+                    elif (self.last_entry_bar == (self.cdT1 - 1) // self.chart_ms or
+                          any(t.state != 2 for t in self.trades)):
+                        self.endSetup(s, S_EXP, 26)
+                        continue
                     elif self.calcTrade(s, entryPx):
+                        self.last_entry_bar = (self.cdT1 - 1) // self.chart_ms
+                        s.confirmation_volume = volume_ratio
+                        level = self.lvAt(s, self.cdT1)
+                        s.evidence.update(self.structure.around(level - s.penD, level + s.nearD, d, 0.0)
+                                          if d == 1 else
+                                          self.structure.around(level - s.nearD, level + s.penD, d, 0.0))
                         s.confQ = cqv
                         s.confTO = self.cdT0
                         s.confTC = self.cdT1
@@ -2227,6 +2300,9 @@ class ASE:
                         if c.ctx_cool_on:
                             self.setCool(s.srcType, s.srcId, self.cdT1 + pround(c.ctx_cool_h * 3600000))
                         self.closeSource(s)
+                        for other in self.setups:
+                            if other.state < S_ENTRY and abs(self.lvAt(other, self.cdT1) - level) <= DEDUP_ATR * self.cdA:
+                                self.endSetup(other, S_EXP, 26)
                         continue
                 else:
                     self.setRej(s, 8)
@@ -2240,13 +2316,15 @@ class ASE:
 
     def _signal_row(self, s: Setup) -> dict:
         return {"setup_id": s.id, "side": "LONG" if s.dir == 1 else "SHORT",
-                "src": ("zone", "trendline", "channel")[s.srcType],
+                "src": ("zone", "trendline", "channel", "structure break")[s.srcType],
                 "t_breakout": s.brkTC, "t_departure": s.depTC, "t_retest": s.rtTC, "t_pin": s.pinTC,
                 "pattern": s.pattern, "t_entry": s.confTC, "entry": s.entry, "sl": s.sl, "tp1": s.tp1, "tp2": s.tp2,
                 "risk": s.risk, "rr1": s.rr1, "rr2": s.rr2, "rr_to_structure": s.rrS,
                 "space_atr": s.spaceAtr, "tp1_src": s.tp1Src, "tp2_src": s.tp2Src, "tp_beyond_structure": s.tpBeyond,
                 "structure_q": s.structQ, "breakout_q": s.brkQ, "retest_q": s.rtQ, "pin_q": s.pinQ,
                 "conf_q": s.confQ, "weak_breakout": s.brkWeak, "retest_episode": s.rtEp,
+                "confidence": self.confidence(s), "evidence": sorted(s.evidence),
+                "breakout_volume": s.brkVol, "confirmation_volume": s.confirmation_volume,
                 "confluence": s.confl, "atr_frozen": s.atrB, "key": s.key}
 
     # ═══════════ MAIN REPLAY ═══════════
@@ -2330,7 +2408,7 @@ class ASE:
         return pd.DataFrame(rows)
 
     def stats(self) -> pd.DataFrame:
-        names = ["All", "Zone", "Trendline", "Channel", "Long", "Short", "Q<50", "Q50-70", "Q>=70"]
+        names = ["All", "Zone", "Trendline", "Channel", "Long", "Short", "Q<50", "Q50-70", "Q>=70", "Structure break"]
         rows = []
         for i, nm in enumerate(names):
             n = self.stN[i]
